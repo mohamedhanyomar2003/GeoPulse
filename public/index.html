@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>GeoPulse HR | Employee Portal</title>
+    <link rel="icon" href="data:,">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(2.2);
+                opacity: 0;
+            }
+        }
+
+        .radar-dot::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background-color: inherit;
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center p-4 pb-12 selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Floating Toast Notification -->
+    <div id="toastBox"
+        class="fixed top-4 z-50 hidden max-w-sm w-[92%] transition-all duration-300 transform -translate-y-2 opacity-0">
+    </div>
+
+    <div class="w-full max-w-md space-y-4 mt-1">
+
+        <!-- Top App Bar -->
+        <div class="glass border border-slate-800/80 p-4 rounded-2xl shadow-xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-extrabold text-lg shadow-inner">
+                    GP
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-white tracking-tight flex items-center gap-2">
+                        GeoPulse HR
+                        <span
+                            class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">PRO</span>
+                    </h1>
+                    <p id="liveClock" class="text-xs text-slate-400 font-mono mt-0.5">--:--:--</p>
+                </div>
+            </div>
+
+            <button id="logoutBtn" onclick="handleLogout()"
+                class="hidden text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20 px-3 py-2 rounded-xl hover:bg-rose-500/20 transition cursor-pointer">
+                Sign Out
+            </button>
+        </div>
+
+        <!-- 1. LOGIN VIEW -->
+        <div id="loginView" class="glass border border-slate-800/80 p-6 rounded-3xl shadow-2xl space-y-5">
+            <div class="text-center space-y-1">
+                <h2 class="text-xl font-bold text-white">Welcome Back</h2>
+                <p class="text-xs text-slate-400">Sign in with your registered mobile number to punch attendance</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Mobile Number</label>
+                    <input type="tel" id="phone" placeholder="010XXXXXXXX"
+                        class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                    <input type="password" id="password" placeholder="••••••••"
+                        class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+                </div>
+                <button type="button" id="loginBtn" onclick="handleLogin()"
+                    class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 cursor-pointer">
+                    Sign In to Portal
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. DASHBOARD VIEW -->
+        <div id="dashboardView" class="hidden space-y-4">
+
+            <!-- Employee Profile & Live Geofence Radar Card -->
+            <div class="glass border border-slate-800/80 p-5 rounded-3xl shadow-xl space-y-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div id="empAvatar"
+                            class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow-md">
+                            --
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Employee
+                                Profile</p>
+                            <h2 id="empName" class="text-lg font-bold text-white leading-tight">--</h2>
+                            <p id="empPhone" class="text-xs text-slate-400 font-mono">--</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block mb-1">Assigned Branch</span>
+                        <span id="branchBadge"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full">
+                            📍 --
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Geofence Radar Box -->
+                <div class="bg-slate-950/90 border border-slate-800/90 p-3.5 rounded-2xl space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span id="radarDot" class="relative w-2.5 h-2.5 rounded-full bg-amber-400 radar-dot"></span>
+                            <span class="text-xs font-medium text-slate-300">Geofence Radar</span>
+                        </div>
+                        <button onclick="forceRefreshGPS()"
+                            class="text-[11px] text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer">
+                            🔄 Refresh GPS
+                        </button>
+                    </div>
+
+                    <div class="flex items-baseline justify-between">
+                        <span id="gpsStatus" class="text-xs font-bold text-amber-400">Acquiring satellite lock...</span>
+                        <span id="gpsAccuracy" class="text-[10px] text-slate-500 font-mono">Allowed: --m</span>
+                    </div>
+
+                    <!-- Distance Progress Bar -->
+                    <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
+                        <div id="distanceBar" class="bg-amber-400 h-full w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Shift & Live Timer Card -->
+            <div class="glass border border-slate-800/80 p-5 rounded-3xl shadow-xl space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Today's Shift</h3>
+                        <p id="todayDate" class="text-xs text-slate-400">--</p>
+                    </div>
+                    <span id="shiftStatusBadge"
+                        class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">
+                        Not Started
+                    </span>
+                </div>
+
+                <!-- Live Elapsed Work Counter (Visible when Checked In) -->
+                <div id="liveTimerBox"
+                    class="hidden bg-emerald-500/5 border border-emerald-500/20 p-3.5 rounded-2xl text-center">
+                    <p class="text-[11px] text-emerald-400 uppercase tracking-wider font-semibold">Active Shift Duration
+                    </p>
+                    <p id="liveShiftTimer" class="text-2xl font-extrabold text-white font-mono mt-0.5 tracking-wider">
+                        00:00:00</p>
+                </div>
+
+                <!-- Check-In / Check-Out Timestamps -->
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80">
+                        <p class="text-[11px] text-slate-400 font-medium">🟢 Check-In Time</p>
+                        <p id="checkInDisplay" class="text-base font-extrabold text-white font-mono mt-1">--:--</p>
+                    </div>
+                    <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80">
+                        <p class="text-[11px] text-slate-400 font-medium">🟠 Check-Out Time</p>
+                        <p id="checkOutDisplay" class="text-base font-extrabold text-white font-mono mt-1">--:--</p>
+                    </div>
+                </div>
+
+                <div id="noteContainer">
+                    <input type="text" id="punchNotes"
+                        placeholder="💬 Optional shift note (e.g., traffic, client visit)..."
+                        class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                </div>
+
+                <div id="actionContainer"></div>
+            </div>
+
+            <!-- Monthly KPI Summary Cards -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="glass border border-slate-800/80 p-3.5 rounded-2xl text-center">
+                    <p class="text-[10px] text-slate-400 uppercase font-semibold">Approved Days</p>
+                    <p id="kpiDays" class="text-lg font-extrabold text-emerald-400 mt-1">0</p>
+                </div>
+                <div class="glass border border-slate-800/80 p-3.5 rounded-2xl text-center">
+                    <p class="text-[10px] text-slate-400 uppercase font-semibold">Total Hours</p>
+                    <p id="kpiHours" class="text-lg font-extrabold text-sky-400 mt-1">0h</p>
+                </div>
+                <div class="glass border border-slate-800/80 p-3.5 rounded-2xl text-center">
+                    <p class="text-[10px] text-slate-400 uppercase font-semibold">Avg / Day</p>
+                    <p id="kpiAvg" class="text-lg font-extrabold text-amber-400 mt-1">0h</p>
+                </div>
+            </div>
+
+            <!-- Monthly Attendance History & Filter -->
+            <div class="glass border border-slate-800/80 p-5 rounded-3xl shadow-xl space-y-3.5">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-sm font-bold text-white">Attendance Log</h3>
+                    <div class="flex items-center gap-1.5">
+                        <select id="monthSelect" onchange="refreshAttendance()"
+                            class="bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-emerald-500">
+                            <option value="1">Jan</option>
+                            <option value="2">Feb</option>
+                            <option value="3">Mar</option>
+                            <option value="4">Apr</option>
+                            <option value="5">May</option>
+                            <option value="6">Jun</option>
+                            <option value="7">Jul</option>
+                            <option value="8">Aug</option>
+                            <option value="9">Sep</option>
+                            <option value="10">Oct</option>
+                            <option value="11">Nov</option>
+                            <option value="12">Dec</option>
+                        </select>
+                        <select id="yearSelect" onchange="refreshAttendance()"
+                            class="bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-emerald-500">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="historyList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentUser = null;
+        let currentCoords = null;
+        let isInsideGeofence = false;
+        let currentStatus = 'NOT_YET';
+        let activeCheckInTime = null;
+        let shiftTimerInterval = null;
+
+        // 1. Live Header Clock
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
+        }, 1000);
+
+        // Initialize Month/Year filter to current Cairo date
+        const initDateSelectors = () => {
+            const now = new Date();
+            document.getElementById('monthSelect').value = now.getMonth() + 1;
+            document.getElementById('yearSelect').value = now.getFullYear();
+        };
+        initDateSelectors();
+
+        // 2. Floating Toast Notification
+        function showAlert(msg, isError = true) {
+            const box = document.getElementById('toastBox');
+            box.textContent = msg;
+            box.className = `fixed top-4 z-50 max-w-sm w-[92%] p-3.5 rounded-2xl text-xs font-semibold border shadow-2xl transition-all duration-300 ${isError
+                    ? 'bg-rose-950/95 text-rose-300 border-rose-500/40'
+                    : 'bg-emerald-950/95 text-emerald-300 border-emerald-500/40'
+                }`;
+            box.classList.remove('hidden', '-translate-y-2', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 4500);
+        }
+
+        function getToken() {
+            const t = localStorage.getItem('geopulse_token');
+            return (t && t !== 'undefined' && t !== 'null') ? t : null;
+        }
+
+        function extractPayload(json) {
+            if (json?.data && typeof json.data === 'object') return json.data;
+            if (json?.message && typeof json.message === 'object') return json.message;
+            return json;
+        }
+
+        async function apiFetch(endpoint, options = {}) {
+            const token = getToken();
+            const headers = {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {})
+            };
+            const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+            const data = await res.json();
+            if (!res.ok) {
+                const errList = Array.isArray(data.errors) ? ` (${data.errors.join(', ')})` : '';
+                const errMsg = typeof data.message === 'string' ? data.message : 'Request failed';
+                throw new Error(errMsg + errList);
+            }
+            return data;
+        }
+
+        // 3. Login Handler
+        async function handleLogin() {
+            const btn = document.getElementById('loginBtn');
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!phone || !password) {
+                return showAlert('Please enter both mobile number and password.', true);
+            }
+
+            try {
+                btn.textContent = 'Authenticating...';
+                btn.disabled = true;
+
+                const res = await apiFetch('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ phone, password })
+                });
+
+                const payload = extractPayload(res);
+                const token = payload?.token || res?.token;
+                if (!token) throw new Error('Invalid token response from server.');
+
+                localStorage.setItem('geopulse_token', token);
+                await loadDashboard();
+            } catch (err) {
+                showAlert(err.message, true);
+            } finally {
+                btn.textContent = 'Sign In to Portal';
+                btn.disabled = false;
+            }
+        }
+
+        // 4. Haversine & Live Radar Update
+        function calcDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3;
+            const toRad = d => d * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function updateGeofenceUI(pos) {
+            currentCoords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+            const acc = Math.round(pos.coords.accuracy || 0);
+
+            if (!currentUser?.branch) return;
+
+            const dist = calcDistance(
+                currentCoords.latitude, currentCoords.longitude,
+                currentUser.branch.latitude, currentUser.branch.longitude
+            );
+            const allowed = currentUser.branch.radiusMeters || 250;
+            isInsideGeofence = dist <= allowed;
+
+            const statusEl = document.getElementById('gpsStatus');
+            const accEl = document.getElementById('gpsAccuracy');
+            const dotEl = document.getElementById('radarDot');
+            const barEl = document.getElementById('distanceBar');
+
+            accEl.textContent = `Radius: ${allowed}m (±${acc}m)`;
+
+            // Calculate closeness percentage for progress bar
+            const pct = Math.max(8, Math.min(100, Math.round((1 - dist / (allowed * 2)) * 100)));
+            barEl.style.width = `${isInsideGeofence ? 100 : pct}%`;
+
+            if (isInsideGeofence) {
+                statusEl.textContent = `Inside Branch Zone (${dist}m away) ✅`;
+                statusEl.className = 'text-xs font-bold text-emerald-400';
+                dotEl.className = 'relative w-2.5 h-2.5 rounded-full bg-emerald-400 radar-dot';
+                barEl.className = 'bg-emerald-500 h-full transition-all duration-500';
+            } else {
+                statusEl.textContent = `Outside Zone (${dist}m away — need ≤${allowed}m)`;
+                statusEl.className = 'text-xs font-bold text-rose-400';
+                dotEl.className = 'relative w-2.5 h-2.5 rounded-full bg-rose-500 radar-dot';
+                barEl.className = 'bg-rose-500 h-full transition-all duration-500';
+            }
+
+            renderActionButton();
+        }
+
+        function handleGPSError() {
+            const statusEl = document.getElementById('gpsStatus');
+            statusEl.textContent = 'GPS Permission Denied or Unavailable ⚠️';
+            statusEl.className = 'text-xs font-bold text-rose-400';
+            renderActionButton();
+        }
+
+        function watchLocation() {
+            if (!navigator.geolocation) return handleGPSError();
+            navigator.geolocation.watchPosition(updateGeofenceUI, handleGPSError, {
+                enableHighAccuracy: true,
+                maximumAge: 3000,
+                timeout: 10000
+            });
+        }
+
+        function forceRefreshGPS() {
+            if (!navigator.geolocation) return;
+            document.getElementById('gpsStatus').textContent = 'Refreshing GPS coordinates...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    updateGeofenceUI(pos);
+                    showAlert('GPS location updated!', false);
+                },
+                handleGPSError,
+                { enableHighAccuracy: true }
+            );
+        }
+
+        // 5. Live Shift Timer
+        function startShiftTimer(checkInIso) {
+            if (shiftTimerInterval) clearInterval(shiftTimerInterval);
+            const box = document.getElementById('liveTimerBox');
+            const timerEl = document.getElementById('liveShiftTimer');
+
+            if (!checkInIso) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            const startMs = new Date(checkInIso).getTime();
+
+            const tick = () => {
+                const diff = Math.max(0, Date.now() - startMs);
+                const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                timerEl.textContent = `${hrs}:${mins}:${secs}`;
+            };
+            tick();
+            shiftTimerInterval = setInterval(tick, 1000);
+        }
+
+        function formatTime(iso) {
+            return iso ? new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        }
+
+        function renderActionButton() {
+            const container = document.getElementById('actionContainer');
+            const noteBox = document.getElementById('noteContainer');
+
+            if (currentStatus === 'CHECKED_OUT') {
+                noteBox.classList.add('hidden');
+                container.innerHTML = `
+          <div class="w-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-center font-bold py-3.5 rounded-2xl text-xs">
+            🎉 You have completed your shift for today!
+          </div>`;
+                return;
+            }
+
+            noteBox.classList.remove('hidden');
+            const isCheckIn = currentStatus === 'NOT_YET';
+            const label = isCheckIn ? '📍 Punch Check-In Now' : '🏁 Punch Check-Out Now';
+            const lockedLabel = isCheckIn ? '🔒 Move Inside Branch to Check-In' : '🔒 Move Inside Branch to Check-Out';
+
+            if (!currentCoords || !isInsideGeofence) {
+                container.innerHTML = `
+          <button onclick="punch('${isCheckIn ? 'check-in' : 'check-out'}')"
+            class="w-full bg-slate-800 text-slate-400 border border-slate-700 font-semibold py-3.5 rounded-2xl text-xs transition cursor-pointer hover:bg-slate-700">
+            ${!currentCoords ? '⏳ Waiting for GPS Signal...' : lockedLabel}
+          </button>`;
+            } else {
+                const colorCls = isCheckIn
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-emerald-500/20'
+                    : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-amber-500/20';
+
+                container.innerHTML = `
+          <button onclick="punch('${isCheckIn ? 'check-in' : 'check-out'}')"
+            class="w-full ${colorCls} text-slate-950 font-extrabold py-3.5 rounded-2xl text-sm transition shadow-lg cursor-pointer">
+            ${label}
+          </button>`;
+            }
+        }
+
+        // 6. Load Dashboard & Attendance Data
+        async function loadDashboard() {
+            try {
+                const meRes = await apiFetch('/auth/me');
+                const payload = extractPayload(meRes);
+                currentUser = payload?.user || payload?.employee || payload;
+
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('dashboardView').classList.remove('hidden');
+                document.getElementById('logoutBtn').classList.remove('hidden');
+
+                const name = currentUser?.name || 'Employee';
+                const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                document.getElementById('empAvatar').textContent = initials;
+                document.getElementById('empName').textContent = name;
+                document.getElementById('empPhone').textContent = currentUser?.phone || '';
+                document.getElementById('branchBadge').textContent = `📍 ${currentUser?.branch?.name || 'Main Branch'}`;
+
+                watchLocation();
+                await refreshAttendance();
+            } catch (err) {
+                showAlert('Session error: ' + err.message, true);
+                handleLogout();
+            }
+        }
+
+        async function refreshAttendance() {
+            const month = document.getElementById('monthSelect').value;
+            const year = document.getElementById('yearSelect').value;
+
+            const [todayRes, histRes] = await Promise.all([
+                apiFetch('/attendance/today'),
+                apiFetch(`/attendance/my-history?month=${month}&year=${year}`)
+            ]);
+
+            const todayData = extractPayload(todayRes);
+            const { date, status, record } = todayData;
+            currentStatus = status;
+
+            document.getElementById('todayDate').textContent = date || '--';
+            document.getElementById('checkInDisplay').textContent = formatTime(record?.checkInTime);
+            document.getElementById('checkOutDisplay').textContent = formatTime(record?.checkOutTime);
+
+            const badge = document.getElementById('shiftStatusBadge');
+            if (status === 'NOT_YET') {
+                badge.textContent = '⏳ Not Checked In';
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300';
+                startShiftTimer(null);
+            } else if (status === 'CHECKED_IN') {
+                badge.textContent = '🟢 On Shift Now';
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                startShiftTimer(record?.checkInTime);
+            } else {
+                badge.textContent = `✅ Completed (${record?.workHours || 0}h)`;
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20';
+                startShiftTimer(null);
+            }
+
+            renderActionButton();
+
+            // Render KPIs & History
+            const histData = extractPayload(histRes);
+            const summary = histData?.summary || { totalApprovedDays: 0, totalWorkHours: 0, totalRecords: 0 };
+            const records = histData?.records || [];
+
+            const days = summary.totalApprovedDays || 0;
+            const hrs = summary.totalWorkHours || 0;
+            const avg = records.length ? (hrs / records.length).toFixed(1) : 0;
+
+            document.getElementById('kpiDays').textContent = `${days}d`;
+            document.getElementById('kpiHours').textContent = `${hrs}h`;
+            document.getElementById('kpiAvg').textContent = `${avg}h`;
+
+            const list = document.getElementById('historyList');
+            list.innerHTML = records.length ? records.map(r => {
+                const noteText = r.checkInNotes || r.checkOutNotes;
+                return `
+        <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800/80 space-y-1.5">
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="font-bold text-slate-100">${r.date}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5 font-mono">
+                🟢 ${formatTime(r.checkInTime)} &nbsp;→&nbsp; 🟠 ${formatTime(r.checkOutTime)}
+              </p>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold text-[11px]">
+                ${r.dayValue} Day
+              </span>
+              <p class="text-slate-400 font-mono text-[11px] mt-1">${r.workHours || 0} hrs</p>
+            </div>
+          </div>
+          ${noteText ? `<p class="text-[11px] text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">💬 ${noteText}</p>` : ''}
+        </div>
+      `}).join('') : '<p class="text-slate-500 text-center py-6">No attendance records for this month.</p>';
+        }
+
+        async function punch(type) {
+            if (!currentCoords) {
+                return showAlert('Waiting for GPS location. Please allow location access or click Refresh GPS.', true);
+            }
+            try {
+                const notes = document.getElementById('punchNotes').value.trim();
+                const res = await apiFetch(`/attendance/${type}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ ...currentCoords, notes })
+                });
+                const payload = extractPayload(res);
+                document.getElementById('punchNotes').value = '';
+                showAlert(`Checked ${type === 'check-in' ? 'In' : 'Out'} successfully! (${payload?.distanceMeters ?? 0}m from branch)`, false);
+                await refreshAttendance();
+            } catch (err) {
+                showAlert(err.message, true);
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('geopulse_token');
+            currentUser = null;
+            if (shiftTimerInterval) clearInterval(shiftTimerInterval);
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+        }
+
+        if (getToken()) {
+            loadDashboard();
+        }
+    </script>
+</body>
+
+</html>

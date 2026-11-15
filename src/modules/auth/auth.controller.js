@@ -30,10 +30,10 @@ export const login = async (req, res, next) => {
   );
 
   // 5. Return response
-  return sendsuccessResponse(res, 'Login successful', {
+  return sendsuccessResponse(res, {
     token,
     user: employee
-  });
+  },'Login successful', );
 };
 
 export const getMe = (req, res) => {
