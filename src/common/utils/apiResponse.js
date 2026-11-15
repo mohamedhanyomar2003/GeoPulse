@@ -6,10 +6,10 @@ export const sendsuccessResponse = (res, data, message = 'Success', statusCode =
   });
 }
 
-export const sendErrorResponse = (res, error, statusCode = 500) => {
-  res.status(statusCode).json({
+export const sendErrorResponse = (res, message = 'Internal Server Error', statusCode = 500, errors = null) => {
+  return res.status(statusCode).json({
     success: false,
-    message: error.message || 'Internal Server Error',
-    data: null, 
+    message,
+    errors
   });
 }

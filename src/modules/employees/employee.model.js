@@ -64,3 +64,9 @@ export const Employee = db.define(
         }
     }
 );
+
+Employee.prototype.toJSON = function () {
+  const values = { ...this.get() };
+  delete values.password;
+  return values;
+};

@@ -9,7 +9,7 @@ bootstrap(app, express);
 const startServer = async () => {
     await connectDB()
     initAssociations();
-    await db.sync({ alter: true });
+    await db.sync();
     await bootstrapAdmin();
     app.listen(process.env.PORT || 3000, () => {
         console.log(`Server is running on port ${process.env.PORT || 3000}`);

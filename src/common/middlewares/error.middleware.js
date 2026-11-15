@@ -3,6 +3,7 @@ import { sendErrorResponse } from '../utils/apiResponse.js';
 export const globalErrorHandler = (err, req, res, next) => {
   const statusCode = err.statusCode || 500;
   const message = err.message || 'Internal Server Error';
+  const errors = err.errors || null;
 
   if (err.name === 'SequelizeUniqueConstraintError') {
     return sendErrorResponse(res, 'Data already exists', 409);
