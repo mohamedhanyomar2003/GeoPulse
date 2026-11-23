@@ -5,6 +5,7 @@ import attendanceRoutes from './modules/attendance/attendance.routes.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import branchesRoutes from './modules/branches/branch.routes.js';
+import employeesRoutes from './modules/employees/employee.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +16,7 @@ export const bootstrap = (app, express) => {
     app.use('/api/auth', authRoutes);
     app.use('/api/attendance',attendanceRoutes);
     app.use('/api/branches', branchesRoutes);
+    app.use('/api/employees', employeesRoutes);
     app.get('/api/health', (req, res) => {
         return sendsuccessResponse(res, 'GeoPulse HR Server is running smoothly', {
             environment: process.env.NODE_ENV || 'development',
