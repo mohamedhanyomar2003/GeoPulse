@@ -4,244 +4,220 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>GeoPulse HR | Employee Portal</title>
+    <title>GeoPulse HR</title>
     <link rel="icon" href="data:,">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .glass {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(12px);
-        }
-
-        @keyframes pulse-ring {
-            0% {
-                transform: scale(0.8);
-                opacity: 0.8;
-            }
-
-            100% {
-                transform: scale(2.2);
-                opacity: 0;
-            }
-        }
-
-        .radar-dot::before {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            border-radius: 9999px;
-            background-color: inherit;
-            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        .panel {
+            background-color: #111827;
+            border: 1px solid #1f2937;
         }
     </style>
 </head>
 
-<body
-    class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center p-4 pb-12 selection:bg-emerald-500 selection:text-slate-950">
+<body class="min-h-screen flex flex-col items-center px-4 py-6 pb-12">
 
-    <!-- Floating Toast Notification -->
-    <div id="toastBox"
-        class="fixed top-4 z-50 hidden max-w-sm w-[92%] transition-all duration-300 transform -translate-y-2 opacity-0">
-    </div>
+    <!-- Toast -->
+    <div id="toastBox" class="fixed top-4 z-50 hidden max-w-sm w-[92%]"></div>
 
-    <div class="w-full max-w-md space-y-4 mt-1">
+    <div class="w-full max-w-md space-y-4">
 
-        <!-- Top App Bar -->
-        <div class="glass border border-slate-800/80 p-4 rounded-2xl shadow-xl flex items-center justify-between">
+        <!-- Header -->
+        <header class="panel px-4 py-3.5 rounded-2xl flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div
-                    class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-extrabold text-lg shadow-inner">
-                    GP
+                    class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-bold">
+                    <i data-lucide="map-pin" class="w-5 h-5 stroke-[2.5]"></i>
                 </div>
                 <div>
-                    <h1 class="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                        GeoPulse HR
-                        <span
-                            class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">PRO</span>
-                    </h1>
-                    <p id="liveClock" class="text-xs text-slate-400 font-mono mt-0.5">--:--:--</p>
+                    <h1 class="text-base font-bold text-white leading-none">GeoPulse HR</h1>
+                    <p id="liveClock" class="text-xs text-slate-400 mt-1 tabular-nums">--:--:--</p>
                 </div>
             </div>
 
             <button id="logoutBtn" onclick="handleLogout()"
-                class="hidden text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20 px-3 py-2 rounded-xl hover:bg-rose-500/20 transition cursor-pointer">
-                Sign Out
+                class="hidden items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-rose-400 bg-slate-800 px-3 py-2 rounded-xl transition cursor-pointer">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>Logout</span>
             </button>
-        </div>
+        </header>
 
         <!-- 1. LOGIN VIEW -->
-        <div id="loginView" class="glass border border-slate-800/80 p-6 rounded-3xl shadow-2xl space-y-5">
-            <div class="text-center space-y-1">
-                <h2 class="text-xl font-bold text-white">Welcome Back</h2>
-                <p class="text-xs text-slate-400">Sign in with your registered mobile number to punch attendance</p>
+        <main id="loginView" class="panel p-6 rounded-2xl space-y-5 mt-4">
+            <div>
+                <h2 class="text-xl font-bold text-white">Sign In</h2>
+                <p class="text-sm text-slate-400 mt-1">Enter your credentials to log attendance</p>
             </div>
 
             <div class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Mobile Number</label>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Phone Number</label>
                     <input type="tel" id="phone" placeholder="010XXXXXXXX"
-                        class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
                 </div>
+
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
                     <input type="password" id="password" placeholder="••••••••"
-                        class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
                 </div>
+
                 <button type="button" id="loginBtn" onclick="handleLogin()"
-                    class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 cursor-pointer">
-                    Sign In to Portal
+                    class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold py-3 rounded-xl text-sm transition cursor-pointer">
+                    Sign In
                 </button>
             </div>
-        </div>
+        </main>
 
         <!-- 2. DASHBOARD VIEW -->
-        <div id="dashboardView" class="hidden space-y-4">
+        <main id="dashboardView" class="hidden space-y-4">
 
-            <!-- Employee Profile & Live Geofence Radar Card -->
-            <div class="glass border border-slate-800/80 p-5 rounded-3xl shadow-xl space-y-4">
-                <div class="flex justify-between items-center">
+            <!-- Employee & Live GPS Status -->
+            <section class="panel p-5 rounded-2xl space-y-4">
+                <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div id="empAvatar"
-                            class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow-md">
+                            class="w-11 h-11 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold text-sm flex items-center justify-center">
                             --
                         </div>
                         <div>
-                            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Employee
-                                Profile</p>
-                            <h2 id="empName" class="text-lg font-bold text-white leading-tight">--</h2>
-                            <p id="empPhone" class="text-xs text-slate-400 font-mono">--</p>
+                            <h2 id="empName" class="text-base font-bold text-white">--</h2>
+                            <p id="empPhone" class="text-xs text-slate-400">--</p>
                         </div>
                     </div>
-                    <div class="text-right">
-                        <span class="text-[10px] text-slate-400 block mb-1">Assigned Branch</span>
-                        <span id="branchBadge"
-                            class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full">
-                            📍 --
-                        </span>
-                    </div>
-                </div>
 
-                <!-- Geofence Radar Box -->
-                <div class="bg-slate-950/90 border border-slate-800/90 p-3.5 rounded-2xl space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span id="radarDot" class="relative w-2.5 h-2.5 rounded-full bg-amber-400 radar-dot"></span>
-                            <span class="text-xs font-medium text-slate-300">Geofence Radar</span>
-                        </div>
-                        <button onclick="forceRefreshGPS()"
-                            class="text-[11px] text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer">
-                            🔄 Refresh GPS
-                        </button>
-                    </div>
-
-                    <div class="flex items-baseline justify-between">
-                        <span id="gpsStatus" class="text-xs font-bold text-amber-400">Acquiring satellite lock...</span>
-                        <span id="gpsAccuracy" class="text-[10px] text-slate-500 font-mono">Allowed: --m</span>
-                    </div>
-
-                    <!-- Distance Progress Bar -->
-                    <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
-                        <div id="distanceBar" class="bg-amber-400 h-full w-0 transition-all duration-500"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Today's Shift & Live Timer Card -->
-            <div class="glass border border-slate-800/80 p-5 rounded-3xl shadow-xl space-y-4">
-                <div class="flex justify-between items-center">
-                    <div>
-                        <h3 class="text-sm font-bold text-white">Today's Shift</h3>
-                        <p id="todayDate" class="text-xs text-slate-400">--</p>
-                    </div>
-                    <span id="shiftStatusBadge"
-                        class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">
-                        Not Started
+                    <span id="branchBadge"
+                        class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-800 text-slate-200 px-3 py-1.5 rounded-full">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>--</span>
                     </span>
                 </div>
 
-                <!-- Live Elapsed Work Counter (Visible when Checked In) -->
-                <div id="liveTimerBox"
-                    class="hidden bg-emerald-500/5 border border-emerald-500/20 p-3.5 rounded-2xl text-center">
-                    <p class="text-[11px] text-emerald-400 uppercase tracking-wider font-semibold">Active Shift Duration
-                    </p>
-                    <p id="liveShiftTimer" class="text-2xl font-extrabold text-white font-mono mt-0.5 tracking-wider">
-                        00:00:00</p>
+                <!-- Real-time GPS Bar -->
+                <div
+                    class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span id="gpsDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                        <div>
+                            <p id="gpsStatus" class="text-sm font-semibold text-amber-400">Locating GPS...</p>
+                            <p id="gpsAccuracy" class="text-xs text-slate-400 mt-0.5">Allowed radius: --m</p>
+                        </div>
+                    </div>
+
+                    <button onclick="forceRefreshGPS()" title="Refresh GPS Now"
+                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800">
+                <button id="tabPunchBtn" onclick="switchTab('punch')"
+                    class="py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white transition cursor-pointer">
+                    Today's Shift
+                </button>
+                <button id="tabHistoryBtn" onclick="switchTab('history')"
+                    class="py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">
+                    Monthly Log
+                </button>
+            </div>
+
+            <!-- TAB 1: PUNCH -->
+            <section id="punchTab" class="panel p-5 rounded-2xl space-y-4">
+                <div class="flex justify-between items-center">
+                    <span id="todayDate" class="text-xs font-medium text-slate-400">--</span>
+                    <span id="shiftStatusBadge"
+                        class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+                        Standby
+                    </span>
                 </div>
 
-                <!-- Check-In / Check-Out Timestamps -->
-                <div class="grid grid-cols-2 gap-3 text-center">
-                    <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80">
-                        <p class="text-[11px] text-slate-400 font-medium">🟢 Check-In Time</p>
-                        <p id="checkInDisplay" class="text-base font-extrabold text-white font-mono mt-1">--:--</p>
+                <!-- Live Timer -->
+                <div id="liveTimerBox"
+                    class="hidden py-4 px-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
+                    <p class="text-xs font-medium text-emerald-400">Active Shift Duration</p>
+                    <p id="liveShiftTimer" class="text-3xl font-bold text-white tabular-nums mt-1">00:00:00</p>
+                </div>
+
+                <!-- Check In / Out Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                        <p class="text-xs text-slate-400">Check In</p>
+                        <p id="checkInDisplay" class="text-base font-bold text-white tabular-nums mt-1">--:--</p>
                     </div>
-                    <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80">
-                        <p class="text-[11px] text-slate-400 font-medium">🟠 Check-Out Time</p>
-                        <p id="checkOutDisplay" class="text-base font-extrabold text-white font-mono mt-1">--:--</p>
+                    <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                        <p class="text-xs text-slate-400">Check Out</p>
+                        <p id="checkOutDisplay" class="text-base font-bold text-white tabular-nums mt-1">--:--</p>
                     </div>
                 </div>
 
                 <div id="noteContainer">
-                    <input type="text" id="punchNotes"
-                        placeholder="💬 Optional shift note (e.g., traffic, client visit)..."
-                        class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                    <input type="text" id="punchNotes" placeholder="Optional note..."
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
                 </div>
 
                 <div id="actionContainer"></div>
-            </div>
+            </section>
 
-            <!-- Monthly KPI Summary Cards -->
-            <div class="grid grid-cols-3 gap-2.5">
-                <div class="glass border border-slate-800/80 p-3.5 rounded-2xl text-center">
-                    <p class="text-[10px] text-slate-400 uppercase font-semibold">Approved Days</p>
-                    <p id="kpiDays" class="text-lg font-extrabold text-emerald-400 mt-1">0</p>
-                </div>
-                <div class="glass border border-slate-800/80 p-3.5 rounded-2xl text-center">
-                    <p class="text-[10px] text-slate-400 uppercase font-semibold">Total Hours</p>
-                    <p id="kpiHours" class="text-lg font-extrabold text-sky-400 mt-1">0h</p>
-                </div>
-                <div class="glass border border-slate-800/80 p-3.5 rounded-2xl text-center">
-                    <p class="text-[10px] text-slate-400 uppercase font-semibold">Avg / Day</p>
-                    <p id="kpiAvg" class="text-lg font-extrabold text-amber-400 mt-1">0h</p>
-                </div>
-            </div>
-
-            <!-- Monthly Attendance History & Filter -->
-            <div class="glass border border-slate-800/80 p-5 rounded-3xl shadow-xl space-y-3.5">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-sm font-bold text-white">Attendance Log</h3>
-                    <div class="flex items-center gap-1.5">
-                        <select id="monthSelect" onchange="refreshAttendance()"
-                            class="bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-emerald-500">
-                            <option value="1">Jan</option>
-                            <option value="2">Feb</option>
-                            <option value="3">Mar</option>
-                            <option value="4">Apr</option>
-                            <option value="5">May</option>
-                            <option value="6">Jun</option>
-                            <option value="7">Jul</option>
-                            <option value="8">Aug</option>
-                            <option value="9">Sep</option>
-                            <option value="10">Oct</option>
-                            <option value="11">Nov</option>
-                            <option value="12">Dec</option>
-                        </select>
-                        <select id="yearSelect" onchange="refreshAttendance()"
-                            class="bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-emerald-500">
-                            <option value="2026">2026</option>
-                            <option value="2025">2025</option>
-                        </select>
+            <!-- TAB 2: HISTORY -->
+            <section id="historyTab" class="hidden space-y-4">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="panel p-3.5 rounded-xl text-center">
+                        <p class="text-xs text-slate-400">Days</p>
+                        <p id="kpiDays" class="text-lg font-bold text-emerald-400 mt-0.5">0d</p>
+                    </div>
+                    <div class="panel p-3.5 rounded-xl text-center">
+                        <p class="text-xs text-slate-400">Hours</p>
+                        <p id="kpiHours" class="text-lg font-bold text-sky-400 mt-0.5">0h</p>
+                    </div>
+                    <div class="panel p-3.5 rounded-xl text-center">
+                        <p class="text-xs text-slate-400">Avg/Day</p>
+                        <p id="kpiAvg" class="text-lg font-bold text-amber-400 mt-0.5">0h</p>
                     </div>
                 </div>
 
-                <div id="historyList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs"></div>
-            </div>
+                <div class="panel p-5 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-sm font-bold text-white">Attendance History</h3>
+                        <div class="flex items-center gap-1.5">
+                            <select id="monthSelect" onchange="refreshAttendance()"
+                                class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none">
+                                <option value="1">Jan</option>
+                                <option value="2">Feb</option>
+                                <option value="3">Mar</option>
+                                <option value="4">Apr</option>
+                                <option value="5">May</option>
+                                <option value="6">Jun</option>
+                                <option value="7">Jul</option>
+                                <option value="8">Aug</option>
+                                <option value="9">Sep</option>
+                                <option value="10">Oct</option>
+                                <option value="11">Nov</option>
+                                <option value="12">Dec</option>
+                            </select>
+                            <select id="yearSelect" onchange="refreshAttendance()"
+                                class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none">
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                            </select>
+                        </div>
+                    </div>
 
-        </div>
+                    <div id="historyList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+
+        </main>
     </div>
 
     <script>
@@ -250,37 +226,41 @@
         let currentCoords = null;
         let isInsideGeofence = false;
         let currentStatus = 'NOT_YET';
-        let activeCheckInTime = null;
         let shiftTimerInterval = null;
+        let gpsWatchId = null;
 
-        // 1. Live Header Clock
+        lucide.createIcons();
+
         setInterval(() => {
-            const now = new Date();
-            document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', {
+            document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('en-US', {
                 hour: '2-digit', minute: '2-digit', second: '2-digit'
             });
         }, 1000);
 
-        // Initialize Month/Year filter to current Cairo date
-        const initDateSelectors = () => {
-            const now = new Date();
-            document.getElementById('monthSelect').value = now.getMonth() + 1;
-            document.getElementById('yearSelect').value = now.getFullYear();
-        };
-        initDateSelectors();
+        const now = new Date();
+        document.getElementById('monthSelect').value = now.getMonth() + 1;
+        document.getElementById('yearSelect').value = now.getFullYear();
 
-        // 2. Floating Toast Notification
+        function switchTab(tab) {
+            const isPunch = tab === 'punch';
+            document.getElementById('punchTab').classList.toggle('hidden', !isPunch);
+            document.getElementById('historyTab').classList.toggle('hidden', isPunch);
+            document.getElementById('tabPunchBtn').className = isPunch
+                ? 'py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white transition cursor-pointer'
+                : 'py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
+            document.getElementById('tabHistoryBtn').className = !isPunch
+                ? 'py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white transition cursor-pointer'
+                : 'py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
+        }
+
         function showAlert(msg, isError = true) {
             const box = document.getElementById('toastBox');
-            box.textContent = msg;
-            box.className = `fixed top-4 z-50 max-w-sm w-[92%] p-3.5 rounded-2xl text-xs font-semibold border shadow-2xl transition-all duration-300 ${isError
-                    ? 'bg-rose-950/95 text-rose-300 border-rose-500/40'
-                    : 'bg-emerald-950/95 text-emerald-300 border-emerald-500/40'
-                }`;
-            box.classList.remove('hidden', '-translate-y-2', 'opacity-0');
-            setTimeout(() => {
-                box.classList.add('hidden');
-            }, 4500);
+            box.innerHTML = `
+        <div class="px-4 py-3 rounded-xl text-xs font-semibold border shadow-lg ${isError ? 'bg-rose-950 text-rose-200 border-rose-500/40' : 'bg-emerald-950 text-emerald-200 border-emerald-500/40'
+                }">${msg}</div>
+      `;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 4000);
         }
 
         function getToken() {
@@ -304,46 +284,37 @@
             const data = await res.json();
             if (!res.ok) {
                 const errList = Array.isArray(data.errors) ? ` (${data.errors.join(', ')})` : '';
-                const errMsg = typeof data.message === 'string' ? data.message : 'Request failed';
-                throw new Error(errMsg + errList);
+                throw new Error((typeof data.message === 'string' ? data.message : 'Request failed') + errList);
             }
             return data;
         }
 
-        // 3. Login Handler
         async function handleLogin() {
             const btn = document.getElementById('loginBtn');
             const phone = document.getElementById('phone').value.trim();
             const password = document.getElementById('password').value;
-
-            if (!phone || !password) {
-                return showAlert('Please enter both mobile number and password.', true);
-            }
+            if (!phone || !password) return showAlert('Please enter phone and password.', true);
 
             try {
-                btn.textContent = 'Authenticating...';
+                btn.textContent = 'Signing in...';
                 btn.disabled = true;
-
                 const res = await apiFetch('/auth/login', {
                     method: 'POST',
                     body: JSON.stringify({ phone, password })
                 });
-
                 const payload = extractPayload(res);
                 const token = payload?.token || res?.token;
-                if (!token) throw new Error('Invalid token response from server.');
-
+                if (!token) throw new Error('Invalid token response.');
                 localStorage.setItem('geopulse_token', token);
                 await loadDashboard();
             } catch (err) {
                 showAlert(err.message, true);
             } finally {
-                btn.textContent = 'Sign In to Portal';
+                btn.textContent = 'Sign In';
                 btn.disabled = false;
             }
         }
 
-        // 4. Haversine & Live Radar Update
         function calcDistance(lat1, lon1, lat2, lon2) {
             const R = 6371e3;
             const toRad = d => d * Math.PI / 180;
@@ -355,7 +326,6 @@
         function updateGeofenceUI(pos) {
             currentCoords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
             const acc = Math.round(pos.coords.accuracy || 0);
-
             if (!currentUser?.branch) return;
 
             const dist = calcDistance(
@@ -367,25 +337,18 @@
 
             const statusEl = document.getElementById('gpsStatus');
             const accEl = document.getElementById('gpsAccuracy');
-            const dotEl = document.getElementById('radarDot');
-            const barEl = document.getElementById('distanceBar');
+            const dotEl = document.getElementById('gpsDot');
 
-            accEl.textContent = `Radius: ${allowed}m (±${acc}m)`;
-
-            // Calculate closeness percentage for progress bar
-            const pct = Math.max(8, Math.min(100, Math.round((1 - dist / (allowed * 2)) * 100)));
-            barEl.style.width = `${isInsideGeofence ? 100 : pct}%`;
+            accEl.textContent = `Allowed: ${allowed}m • Accuracy ±${acc}m`;
 
             if (isInsideGeofence) {
-                statusEl.textContent = `Inside Branch Zone (${dist}m away) ✅`;
-                statusEl.className = 'text-xs font-bold text-emerald-400';
-                dotEl.className = 'relative w-2.5 h-2.5 rounded-full bg-emerald-400 radar-dot';
-                barEl.className = 'bg-emerald-500 h-full transition-all duration-500';
+                statusEl.textContent = `Inside Branch (${dist}m away)`;
+                statusEl.className = 'text-sm font-semibold text-emerald-400';
+                dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
             } else {
-                statusEl.textContent = `Outside Zone (${dist}m away — need ≤${allowed}m)`;
-                statusEl.className = 'text-xs font-bold text-rose-400';
-                dotEl.className = 'relative w-2.5 h-2.5 rounded-full bg-rose-500 radar-dot';
-                barEl.className = 'bg-rose-500 h-full transition-all duration-500';
+                statusEl.textContent = `Outside Branch (${dist}m away)`;
+                statusEl.className = 'text-sm font-semibold text-rose-400';
+                dotEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
             }
 
             renderActionButton();
@@ -393,34 +356,35 @@
 
         function handleGPSError() {
             const statusEl = document.getElementById('gpsStatus');
-            statusEl.textContent = 'GPS Permission Denied or Unavailable ⚠️';
-            statusEl.className = 'text-xs font-bold text-rose-400';
+            statusEl.textContent = 'GPS Permission Required';
+            statusEl.className = 'text-sm font-semibold text-rose-400';
             renderActionButton();
         }
 
-        function watchLocation() {
+        function startLiveGPS() {
             if (!navigator.geolocation) return handleGPSError();
-            navigator.geolocation.watchPosition(updateGeofenceUI, handleGPSError, {
+            if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+
+            // جلب فوري من غير كاش
+            navigator.geolocation.getCurrentPosition(updateGeofenceUI, handleGPSError, {
                 enableHighAccuracy: true,
-                maximumAge: 3000,
-                timeout: 10000
+                maximumAge: 0,
+                timeout: 8000
+            });
+
+            // متابعة لحظية بدون كاش
+            gpsWatchId = navigator.geolocation.watchPosition(updateGeofenceUI, handleGPSError, {
+                enableHighAccuracy: true,
+                maximumAge: 0,
+                timeout: 8000
             });
         }
 
         function forceRefreshGPS() {
-            if (!navigator.geolocation) return;
-            document.getElementById('gpsStatus').textContent = 'Refreshing GPS coordinates...';
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    updateGeofenceUI(pos);
-                    showAlert('GPS location updated!', false);
-                },
-                handleGPSError,
-                { enableHighAccuracy: true }
-            );
+            document.getElementById('gpsStatus').textContent = 'Updating location...';
+            startLiveGPS();
         }
 
-        // 5. Live Shift Timer
         function startShiftTimer(checkInIso) {
             if (shiftTimerInterval) clearInterval(shiftTimerInterval);
             const box = document.getElementById('liveTimerBox');
@@ -456,37 +420,32 @@
             if (currentStatus === 'CHECKED_OUT') {
                 noteBox.classList.add('hidden');
                 container.innerHTML = `
-          <div class="w-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-center font-bold py-3.5 rounded-2xl text-xs">
-            🎉 You have completed your shift for today!
+          <div class="w-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-center font-semibold py-3.5 rounded-xl text-sm">
+            Shift Completed Today
           </div>`;
                 return;
             }
 
             noteBox.classList.remove('hidden');
             const isCheckIn = currentStatus === 'NOT_YET';
-            const label = isCheckIn ? '📍 Punch Check-In Now' : '🏁 Punch Check-Out Now';
-            const lockedLabel = isCheckIn ? '🔒 Move Inside Branch to Check-In' : '🔒 Move Inside Branch to Check-Out';
 
             if (!currentCoords || !isInsideGeofence) {
                 container.innerHTML = `
           <button onclick="punch('${isCheckIn ? 'check-in' : 'check-out'}')"
-            class="w-full bg-slate-800 text-slate-400 border border-slate-700 font-semibold py-3.5 rounded-2xl text-xs transition cursor-pointer hover:bg-slate-700">
-            ${!currentCoords ? '⏳ Waiting for GPS Signal...' : lockedLabel}
+            class="w-full bg-slate-800 text-slate-400 font-semibold py-3.5 rounded-xl text-sm transition cursor-pointer hover:bg-slate-700">
+            ${!currentCoords ? 'Waiting for GPS...' : 'Outside Branch Range'}
           </button>`;
             } else {
-                const colorCls = isCheckIn
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-emerald-500/20'
-                    : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-amber-500/20';
-
+                const bg = isCheckIn ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-amber-500 hover:bg-amber-600';
+                const text = isCheckIn ? 'Check In Now' : 'Check Out Now';
                 container.innerHTML = `
           <button onclick="punch('${isCheckIn ? 'check-in' : 'check-out'}')"
-            class="w-full ${colorCls} text-slate-950 font-extrabold py-3.5 rounded-2xl text-sm transition shadow-lg cursor-pointer">
-            ${label}
+            class="w-full ${bg} text-slate-950 font-bold py-3.5 rounded-xl text-sm transition cursor-pointer">
+            ${text}
           </button>`;
             }
         }
 
-        // 6. Load Dashboard & Attendance Data
         async function loadDashboard() {
             try {
                 const meRes = await apiFetch('/auth/me');
@@ -495,16 +454,19 @@
 
                 document.getElementById('loginView').classList.add('hidden');
                 document.getElementById('dashboardView').classList.remove('hidden');
-                document.getElementById('logoutBtn').classList.remove('hidden');
+                const logoutBtn = document.getElementById('logoutBtn');
+                logoutBtn.classList.remove('hidden');
+                logoutBtn.classList.add('flex');
 
                 const name = currentUser?.name || 'Employee';
                 const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
                 document.getElementById('empAvatar').textContent = initials;
                 document.getElementById('empName').textContent = name;
                 document.getElementById('empPhone').textContent = currentUser?.phone || '';
-                document.getElementById('branchBadge').textContent = `📍 ${currentUser?.branch?.name || 'Main Branch'}`;
+                document.getElementById('branchBadge').innerHTML = `<i data-lucide="building-2" class="w-3.5 h-3.5 text-emerald-400"></i><span>${currentUser?.branch?.name || 'Branch'}</span>`;
+                lucide.createIcons();
 
-                watchLocation();
+                startLiveGPS();
                 await refreshAttendance();
             } catch (err) {
                 showAlert('Session error: ' + err.message, true);
@@ -531,24 +493,23 @@
 
             const badge = document.getElementById('shiftStatusBadge');
             if (status === 'NOT_YET') {
-                badge.textContent = '⏳ Not Checked In';
-                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300';
+                badge.textContent = 'Standby';
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
                 startShiftTimer(null);
             } else if (status === 'CHECKED_IN') {
-                badge.textContent = '🟢 On Shift Now';
-                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                badge.textContent = 'On Shift';
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400';
                 startShiftTimer(record?.checkInTime);
             } else {
-                badge.textContent = `✅ Completed (${record?.workHours || 0}h)`;
-                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20';
+                badge.textContent = `Completed (${record?.workHours || 0}h)`;
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400';
                 startShiftTimer(null);
             }
 
             renderActionButton();
 
-            // Render KPIs & History
             const histData = extractPayload(histRes);
-            const summary = histData?.summary || { totalApprovedDays: 0, totalWorkHours: 0, totalRecords: 0 };
+            const summary = histData?.summary || { totalApprovedDays: 0, totalWorkHours: 0 };
             const records = histData?.records || [];
 
             const days = summary.totalApprovedDays || 0;
@@ -563,30 +524,24 @@
             list.innerHTML = records.length ? records.map(r => {
                 const noteText = r.checkInNotes || r.checkOutNotes;
                 return `
-        <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800/80 space-y-1.5">
+        <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
           <div class="flex justify-between items-center">
             <div>
-              <p class="font-bold text-slate-100">${r.date}</p>
-              <p class="text-[11px] text-slate-400 mt-0.5 font-mono">
-                🟢 ${formatTime(r.checkInTime)} &nbsp;→&nbsp; 🟠 ${formatTime(r.checkOutTime)}
-              </p>
+              <p class="font-semibold text-white text-sm">${r.date}</p>
+              <p class="text-xs text-slate-400 mt-0.5 tabular-nums">${formatTime(r.checkInTime)} → ${formatTime(r.checkOutTime)}</p>
             </div>
             <div class="text-right">
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold text-[11px]">
-                ${r.dayValue} Day
-              </span>
-              <p class="text-slate-400 font-mono text-[11px] mt-1">${r.workHours || 0} hrs</p>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-semibold text-xs">${r.dayValue} Day</span>
+              <p class="text-slate-400 text-xs mt-1">${r.workHours || 0} hrs</p>
             </div>
           </div>
-          ${noteText ? `<p class="text-[11px] text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">💬 ${noteText}</p>` : ''}
+          ${noteText ? `<p class="text-xs text-slate-400 bg-slate-950 px-2.5 py-1.5 rounded-lg">${noteText}</p>` : ''}
         </div>
-      `}).join('') : '<p class="text-slate-500 text-center py-6">No attendance records for this month.</p>';
+      `}).join('') : '<p class="text-slate-500 text-center py-6 text-sm">No attendance logs for this month.</p>';
         }
 
         async function punch(type) {
-            if (!currentCoords) {
-                return showAlert('Waiting for GPS location. Please allow location access or click Refresh GPS.', true);
-            }
+            if (!currentCoords) return showAlert('Waiting for GPS location.', true);
             try {
                 const notes = document.getElementById('punchNotes').value.trim();
                 const res = await apiFetch(`/attendance/${type}`, {
@@ -595,7 +550,7 @@
                 });
                 const payload = extractPayload(res);
                 document.getElementById('punchNotes').value = '';
-                showAlert(`Checked ${type === 'check-in' ? 'In' : 'Out'} successfully! (${payload?.distanceMeters ?? 0}m from branch)`, false);
+                showAlert(`Success (${payload?.distanceMeters ?? 0}m from branch)`, false);
                 await refreshAttendance();
             } catch (err) {
                 showAlert(err.message, true);
@@ -606,8 +561,11 @@
             localStorage.removeItem('geopulse_token');
             currentUser = null;
             if (shiftTimerInterval) clearInterval(shiftTimerInterval);
+            if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
             document.getElementById('dashboardView').classList.add('hidden');
-            document.getElementById('logoutBtn').classList.add('hidden');
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.classList.add('hidden');
+            logoutBtn.classList.remove('flex');
             document.getElementById('loginView').classList.remove('hidden');
         }
 

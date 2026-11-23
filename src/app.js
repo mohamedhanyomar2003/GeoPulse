@@ -2,10 +2,15 @@ import { globalErrorHandler } from './common/middlewares/error.middleware.js';
 import { sendsuccessResponse } from './common/utils/apiResponse.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import attendanceRoutes from './modules/attendance/attendance.routes.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 export const bootstrap = (app, express) => {
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
+    app.use(express.static(path.join(__dirname, '../public')));
     app.use('/api/auth', authRoutes);
     app.use('/api/attendance',attendanceRoutes);
 
