@@ -4,203 +4,190 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GeoPulse HR | Executive Admin Portal</title>
+  <link rel="icon" href="data:,">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      -webkit-font-smoothing: antialiased;
+    }
+    .panel {
+      background-color: #111827;
+      border: 1px solid #1f2937;
+    }
     .tab-active {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
-    }
-    .pulse-dot {
-      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-    }
-    @keyframes pulse-ring {
-      0% { transform: scale(0.9); opacity: 1; }
-      70% { transform: scale(1.6); opacity: 0; }
-      100% { transform: scale(1.6); opacity: 0; }
+      background-color: #10b981;
+      color: #020617;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+<body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-5 right-5 z-50 hidden transition-all duration-300">
-    <div id="toastContent" class="px-5 py-3.5 rounded-xl shadow-2xl text-white font-semibold flex items-center gap-2.5 text-sm"></div>
-  </div>
+  <div id="toastBox" class="fixed top-5 right-5 z-50 hidden max-w-sm w-[92%]"></div>
 
-  <!-- ==================== LOGIN VIEW ==================== -->
-  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-slate-200/80">
-      <div class="text-center mb-8">
-        <div class="w-16 h-16 bg-gradient-to-tr from-blue-600 to-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-blue-600/30">
-          <i data-lucide="shield-check" class="w-9 h-9"></i>
+  <!-- ==================== 1. LOGIN VIEW ==================== -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md panel p-8 rounded-3xl shadow-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20">
+          <i data-lucide="shield-check" class="w-8 h-8 stroke-[2.2]"></i>
         </div>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2">
-          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-          <span>ENTERPRISE WORKFORCE OS</span>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-bold tracking-wider uppercase">
+          Executive Control Center
         </div>
-        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">GeoPulse HR</h1>
-        <p class="text-slate-500 text-sm mt-1">Executive Attendance & Geofencing Control Center</p>
+        <h1 class="text-2xl font-extrabold text-white tracking-tight">GeoPulse HR</h1>
+        <p class="text-sm text-slate-400">Sign in with your administrator credentials</p>
       </div>
 
-      <form id="loginForm" class="space-y-5">
+      <div class="space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Admin Mobile Number</label>
-          <div class="relative">
-            <i data-lucide="phone" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-            <input type="tel" id="loginPhone" required placeholder="01000000000"
-              class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm font-medium" />
-          </div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Admin Phone Number</label>
+          <input type="tel" id="phone" placeholder="010XXXXXXXX"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
         </div>
+
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
-          <div class="relative">
-            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-            <input type="password" id="loginPassword" required placeholder="••••••••"
-              class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm font-medium" />
-          </div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+          <input type="password" id="password" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter') handleLogin()"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
         </div>
-        <button type="submit" id="loginBtn"
-          class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2 text-sm">
+
+        <button type="button" id="loginBtn" onclick="handleLogin()"
+          class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
           <span>Sign In to Admin Console</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
-      </form>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN DASHBOARD ==================== -->
-  <div id="dashboardView" class="hidden">
-    <!-- Top Executive Navbar -->
-    <header class="bg-slate-950 text-white sticky top-0 z-30 border-b border-slate-800 shadow-lg">
+  <!-- ==================== 2. MAIN DASHBOARD ==================== -->
+  <div id="dashboardView" class="hidden flex-1 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800/80 bg-[#0d1320]/90 backdrop-blur sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl flex items-center justify-center font-extrabold text-base shadow-md">
-            GP
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold">
+            <i data-lucide="map-pin" class="w-5 h-5 stroke-[2.5]"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="font-extrabold text-lg tracking-tight leading-none">GeoPulse <span class="text-blue-400">Executive</span></h1>
-              <span class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span> LIVE
-              </span>
+              <h1 class="text-base font-extrabold text-white leading-none">GeoPulse <span class="text-emerald-400">Admin</span></h1>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5" id="adminNameDisplay">Admin Console</p>
+            <p id="adminWelcome" class="text-xs text-slate-400 mt-1">Administrator</p>
           </div>
         </div>
 
         <div class="flex items-center gap-3">
-          <div class="hidden sm:flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-xs text-slate-300 font-mono">
-            <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-400"></i>
-            <span id="cairoClock"></span>
-          </div>
-          <button onclick="logout()" class="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/20 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <span id="liveClock" class="hidden sm:inline-block text-xs text-slate-300 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl tabular-nums">--:--:--</span>
+          <button onclick="handleLogout()"
+            class="flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-rose-400 bg-slate-800/90 hover:bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-700 transition cursor-pointer">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span>Sign Out</span>
+            <span>Logout</span>
           </button>
         </div>
       </div>
     </header>
 
     <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
-        <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn tab-active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
+      <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn tab-active px-4 py-2.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-2">
           <i data-lucide="activity" class="w-4 h-4"></i>
-          <span>Live Attendance</span>
+          <span>Live Monitor</span>
         </button>
-        <button onclick="switchTab('records')" id="tab-records" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+        <button onclick="switchTab('records')" id="tab-records" class="tab-btn text-slate-400 hover:text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-2">
           <i data-lucide="calendar-check" class="w-4 h-4"></i>
-          <span>Logs & Bulk Entry</span>
+          <span>Logs & Bulk Import</span>
         </button>
-        <button onclick="switchTab('employees')" id="tab-employees" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+        <button onclick="switchTab('employees')" id="tab-employees" class="tab-btn text-slate-400 hover:text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-2">
           <i data-lucide="users" class="w-4 h-4"></i>
           <span>Workforce</span>
         </button>
-        <button onclick="switchTab('branches')" id="tab-branches" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
-          <i data-lucide="map-pin" class="w-4 h-4"></i>
-          <span>Branches & Geofence</span>
+        <button onclick="switchTab('branches')" id="tab-branches" class="tab-btn text-slate-400 hover:text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-2">
+          <i data-lucide="building-2" class="w-4 h-4"></i>
+          <span>Branches & GPS</span>
         </button>
       </div>
     </div>
 
-    <!-- CONTENT CONTAINER -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-      <!-- ==================== TAB 1: LIVE DAILY SUMMARY ==================== -->
+      <!-- ==================== TAB 1: LIVE MONITOR ==================== -->
       <section id="section-daily" class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Real-Time Attendance Monitor</h2>
-            <p class="text-sm text-slate-500">Live GPS punch tracking, shift durations, and daily payroll approval</p>
+            <h2 class="text-xl font-bold text-white">Real-Time Attendance Monitor</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Track active shifts, approve day credits, and close forgotten check-outs</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="dailySearch" oninput="renderDailyTable()" placeholder="Search employee..."
-              class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+            <input type="text" id="dailySearch" oninput="renderDailyTable()" placeholder="Search name or phone..."
+              class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
             <input type="date" id="dailyDateFilter" onchange="loadDailySummary()"
-              class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-600" />
-            <button onclick="loadDailySummary()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500" />
+            <button onclick="loadDailySummary()"
+              class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-slate-700 cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400"></i>
               <span>Refresh</span>
             </button>
           </div>
         </div>
 
-        <!-- Executive KPI Cards -->
+        <!-- KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
-            <div class="flex items-center justify-between text-slate-500 mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider">Active Staff</span>
-              <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <i data-lucide="users" class="w-4 h-4"></i>
-              </div>
+          <div class="panel p-5 rounded-2xl">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider">Total Staff</span>
+              <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
             </div>
-            <p id="statTotal" class="text-3xl font-extrabold text-slate-900">0</p>
-            <p class="text-xs text-slate-400 mt-1" id="statAttendanceRate">Attendance rate: 0%</p>
+            <p id="statTotal" class="text-3xl font-extrabold text-white tabular-nums">0</p>
+            <p id="statRate" class="text-xs text-slate-400 mt-1">Commitment: 0%</p>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-emerald-200/80">
-            <div class="flex items-center justify-between text-emerald-700 mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider">On Shift Now</span>
-              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <i data-lucide="user-check" class="w-4 h-4"></i>
-              </div>
+          <div class="panel p-5 rounded-2xl border-emerald-500/30">
+            <div class="flex items-center justify-between text-emerald-400 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider">On Shift Now</span>
+              <i data-lucide="user-check" class="w-4 h-4"></i>
             </div>
-            <p id="statCheckedIn" class="text-3xl font-extrabold text-emerald-600">0</p>
-            <p class="text-xs text-emerald-600/70 mt-1">Currently inside geofence</p>
+            <p id="statCheckedIn" class="text-3xl font-extrabold text-emerald-400 tabular-nums">0</p>
+            <p class="text-xs text-slate-400 mt-1">Checked in & active</p>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-indigo-200/80">
-            <div class="flex items-center justify-between text-indigo-700 mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider">Shift Completed</span>
-              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              </div>
+          <div class="panel p-5 rounded-2xl border-sky-500/30">
+            <div class="flex items-center justify-between text-sky-400 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider">Completed</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
             </div>
-            <p id="statCheckedOut" class="text-3xl font-extrabold text-indigo-600">0</p>
-            <p class="text-xs text-indigo-600/70 mt-1">Checked out cleanly</p>
+            <p id="statCheckedOut" class="text-3xl font-extrabold text-sky-400 tabular-nums">0</p>
+            <p class="text-xs text-slate-400 mt-1">Checked out cleanly</p>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-rose-200/80">
-            <div class="flex items-center justify-between text-rose-700 mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider">Not Punched</span>
-              <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                <i data-lucide="user-x" class="w-4 h-4"></i>
-              </div>
+          <div class="panel p-5 rounded-2xl border-rose-500/30">
+            <div class="flex items-center justify-between text-rose-400 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider">Not Punched</span>
+              <i data-lucide="user-x" class="w-4 h-4"></i>
             </div>
-            <p id="statNotYet" class="text-3xl font-extrabold text-rose-600">0</p>
-            <p class="text-xs text-rose-600/70 mt-1">No check-in recorded</p>
+            <p id="statNotYet" class="text-3xl font-extrabold text-rose-400 tabular-nums">0</p>
+            <p class="text-xs text-slate-400 mt-1">Pending check-in</p>
           </div>
         </div>
 
-        <!-- Live Table -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <!-- Daily Table -->
+        <div class="panel rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider font-bold">
+              <thead class="bg-slate-900/90 border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
                 <tr>
                   <th class="py-3.5 px-4">Employee</th>
                   <th class="py-3.5 px-4">Branch</th>
@@ -209,28 +196,30 @@
                   <th class="py-3.5 px-4">Check Out</th>
                   <th class="py-3.5 px-4">Hours</th>
                   <th class="py-3.5 px-4">Day Credit</th>
-                  <th class="py-3.5 px-4">Admin Action</th>
+                  <th class="py-3.5 px-4">Action</th>
                 </tr>
               </thead>
-              <tbody id="dailyTableBody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="dailyTableBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: ATTENDANCE RECORDS & BULK ==================== -->
+      <!-- ==================== TAB 2: RECORDS & BULK IMPORT ==================== -->
       <section id="section-records" class="hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Monthly Attendance Logs & Bulk Import</h2>
-            <p class="text-sm text-slate-500">Audit historical punches, backfill WhatsApp logs, or export Excel/CSV sheets</p>
+            <h2 class="text-xl font-bold text-white">Attendance History & Bulk Import</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Backfill earlier month days from WhatsApp logs or export CSV reports</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="exportRecordsCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-sm flex items-center gap-2">
+            <button onclick="exportCSV()"
+              class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
               <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Export Excel (CSV)</span>
+              <span>Export CSV</span>
             </button>
-            <button onclick="openBulkModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md flex items-center gap-2">
+            <button onclick="openModal('bulkModal')"
+              class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20">
               <i data-lucide="layers" class="w-4 h-4"></i>
               <span>Bulk Import Days</span>
             </button>
@@ -238,37 +227,37 @@
         </div>
 
         <!-- Filters -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div class="panel p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">Month</label>
-            <select id="filterMonth" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold">
-              <option value="1">January (01)</option><option value="2">February (02)</option><option value="3">March (03)</option>
-              <option value="4">April (04)</option><option value="5">May (05)</option><option value="6">June (06)</option>
-              <option value="7">July (07)</option><option value="8">August (08)</option><option value="9">September (09)</option>
-              <option value="10">October (10)</option><option value="11" selected>November (11)</option><option value="12">December (12)</option>
+            <label class="block text-xs text-slate-400 mb-1">Month</label>
+            <select id="filterMonth" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11" selected>November</option><option value="12">December</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">Year</label>
-            <input type="number" id="filterYear" value="2026" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" />
+            <label class="block text-xs text-slate-400 mb-1">Year</label>
+            <input type="number" id="filterYear" value="2026" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">Employee</label>
-            <select id="filterEmployee" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold">
+            <label class="block text-xs text-slate-400 mb-1">Employee</label>
+            <select id="filterEmployee" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
               <option value="">All Employees</option>
             </select>
           </div>
           <div class="flex items-end">
-            <button onclick="loadAllRecords()" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold">
-              Filter Records
+            <button onclick="loadAllRecords()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-2 rounded-xl text-sm cursor-pointer">
+              Search Logs
             </button>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="panel rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider font-bold">
+              <thead class="bg-slate-900/90 border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
                 <tr>
                   <th class="py-3.5 px-4">Date</th>
                   <th class="py-3.5 px-4">Employee</th>
@@ -280,7 +269,7 @@
                   <th class="py-3.5 px-4">Notes</th>
                 </tr>
               </thead>
-              <tbody id="allRecordsBody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="allRecordsBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
         </div>
@@ -290,42 +279,44 @@
       <section id="section-employees" class="hidden space-y-6">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Workforce Directory</h2>
-            <p class="text-sm text-slate-500">Manage active staff, branch assignments, and base salaries</p>
+            <h2 class="text-xl font-bold text-white">Workforce Directory</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Manage employees, assigned branches, and monthly salaries</p>
           </div>
-          <button onclick="openEmployeeModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md flex items-center gap-2">
+          <button onclick="openModal('employeeModal')"
+            class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
             <span>Add Employee</span>
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="panel rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider font-bold">
+              <thead class="bg-slate-900/90 border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
                 <tr>
                   <th class="py-3.5 px-4">#</th>
                   <th class="py-3.5 px-4">Name</th>
-                  <th class="py-3.5 px-4">Mobile</th>
-                  <th class="py-3.5 px-4">Assigned Branch</th>
+                  <th class="py-3.5 px-4">Phone</th>
+                  <th class="py-3.5 px-4">Branch</th>
                   <th class="py-3.5 px-4">Base Salary</th>
                   <th class="py-3.5 px-4">Status</th>
                 </tr>
               </thead>
-              <tbody id="employeesTableBody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="employeesTableBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 4: BRANCHES & GEOFENCING ==================== -->
+      <!-- ==================== TAB 4: BRANCHES & GPS ==================== -->
       <section id="section-branches" class="hidden space-y-6">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Branches & GPS Geofencing</h2>
-            <p class="text-sm text-slate-500">Configure site coordinates and allowed check-in perimeter radius</p>
+            <h2 class="text-xl font-bold text-white">Branches & GPS Geofencing</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Manage site coordinates and allowed check-in perimeter radius</p>
           </div>
-          <button onclick="openBranchModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md flex items-center gap-2">
+          <button onclick="openModal('branchModal')"
+            class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>Add Branch</span>
           </button>
@@ -340,207 +331,215 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- Add Employee Modal -->
-  <div id="employeeModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <h3 class="text-lg font-extrabold text-slate-900 mb-4">Onboard New Employee</h3>
-      <form id="addEmployeeForm" class="space-y-4">
+  <div id="employeeModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
+    <div class="panel rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Onboard New Employee</h3>
+      <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-          <input type="text" id="empName" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" placeholder="e.g. Ahmed Mahmoud" />
+          <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+          <input type="text" id="empName" placeholder="Ahmed Mahmoud" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (11 digits)</label>
-          <input type="tel" id="empPhone" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" placeholder="01012345678" />
+          <label class="block text-xs text-slate-400 mb-1">Phone Number (11 digits)</label>
+          <input type="tel" id="empPhone" placeholder="01012345678" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Initial Password</label>
-          <input type="text" id="empPassword" value="123456" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
+          <label class="block text-xs text-slate-400 mb-1">Initial Password</label>
+          <input type="text" id="empPassword" value="123456" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Branch</label>
-            <select id="empBranchId" required class="w-full px-3 py-2.5 border rounded-xl text-sm"></select>
+            <label class="block text-xs text-slate-400 mb-1">Branch</label>
+            <select id="empBranchId" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Base Salary (EGP)</label>
-            <input type="number" id="empSalary" value="5000" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
+            <label class="block text-xs text-slate-400 mb-1">Base Salary (EGP)</label>
+            <input type="number" id="empSalary" value="5000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-3">
-          <button type="button" onclick="closeModal('employeeModal')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
-          <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold">Save Employee</button>
-        </div>
-      </form>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('employeeModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold cursor-pointer">Cancel</button>
+        <button onclick="submitAddEmployee()" class="px-5 py-2 bg-emerald-500 text-slate-950 rounded-xl text-sm font-bold cursor-pointer">Save Employee</button>
+      </div>
     </div>
   </div>
 
   <!-- Add Branch Modal -->
-  <div id="branchModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <h3 class="text-lg font-extrabold text-slate-900 mb-4">Add New Branch</h3>
-      <form id="addBranchForm" class="space-y-4">
+  <div id="branchModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
+    <div class="panel rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Add New Branch</h3>
+      <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Branch Name</label>
-          <input type="text" id="brName" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" placeholder="e.g. Fayoum Main HQ" />
+          <label class="block text-xs text-slate-400 mb-1">Branch Name</label>
+          <input type="text" id="brName" placeholder="Fayoum Main HQ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Latitude</label>
-            <input type="number" step="any" id="brLat" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" placeholder="29.315386" />
+            <label class="block text-xs text-slate-400 mb-1">Latitude</label>
+            <input type="number" step="any" id="brLat" placeholder="29.315386" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Longitude</label>
-            <input type="number" step="any" id="brLng" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" placeholder="30.847345" />
+            <label class="block text-xs text-slate-400 mb-1">Longitude</label>
+            <input type="number" step="any" id="brLng" placeholder="30.847345" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Geofence Radius (Meters)</label>
-          <input type="number" id="brRadius" value="150" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
+          <label class="block text-xs text-slate-400 mb-1">Allowed Radius (Meters)</label>
+          <input type="number" id="brRadius" value="150" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
-        <div class="flex justify-end gap-2 pt-3">
-          <button type="button" onclick="closeModal('branchModal')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
-          <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold">Save Branch</button>
-        </div>
-      </form>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('branchModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold cursor-pointer">Cancel</button>
+        <button onclick="submitAddBranch()" class="px-5 py-2 bg-emerald-500 text-slate-950 rounded-xl text-sm font-bold cursor-pointer">Save Branch</button>
+      </div>
     </div>
   </div>
 
   <!-- Bulk Attendance Modal -->
-  <div id="bulkModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-      <h3 class="text-lg font-extrabold text-slate-900 mb-1">Bulk Attendance Import</h3>
-      <p class="text-xs text-slate-500 mb-4">Enter dates in <code class="bg-slate-100 px-1 rounded">YYYY-MM-DD</code> format (one date per line) to backfill multiple days at once.</p>
-      <form id="bulkForm" class="space-y-4">
+  <div id="bulkModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
+    <div class="panel rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div>
+        <h3 class="text-lg font-bold text-white">Bulk Attendance Import</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Enter dates in YYYY-MM-DD format (one date per line) to backfill multiple days at once.</p>
+      </div>
+      <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Select Employee</label>
-          <select id="bulkEmployeeId" required class="w-full px-3 py-2.5 border rounded-xl text-sm"></select>
+          <label class="block text-xs text-slate-400 mb-1">Select Employee</label>
+          <select id="bulkEmployeeId" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Default Day Credit</label>
-            <select id="bulkDayValue" class="w-full px-3 py-2.5 border rounded-xl text-sm">
+            <label class="block text-xs text-slate-400 mb-1">Day Credit</label>
+            <select id="bulkDayValue" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
               <option value="1">Full Day (1.0)</option>
               <option value="0.5">Half Day (0.5)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Note</label>
-            <input type="text" id="bulkNotes" value="Manual entry by Admin" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+            <label class="block text-xs text-slate-400 mb-1">Admin Note</label>
+            <input type="text" id="bulkNotes" value="Manual entry by Admin" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Dates List (One per line)</label>
-          <textarea id="bulkDatesInput" rows="6" required
-            placeholder="2026-11-01&#10;2026-11-02&#10;2026-11-03"
-            class="w-full px-3.5 py-2.5 border rounded-xl text-sm font-mono"></textarea>
+          <label class="block text-xs text-slate-400 mb-1">Dates List (One per line)</label>
+          <textarea id="bulkDatesInput" rows="6" placeholder="2026-11-01&#10;2026-11-02&#10;2026-11-03"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono"></textarea>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">Cancel</button>
-          <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold">Import Records</button>
-        </div>
-      </form>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('bulkModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold cursor-pointer">Cancel</button>
+        <button onclick="submitBulkImport()" class="px-5 py-2 bg-emerald-500 text-slate-950 rounded-xl text-sm font-bold cursor-pointer">Import Days</button>
+      </div>
     </div>
   </div>
 
   <script>
     const API_BASE = '/api';
-    let token = localStorage.getItem('gp_admin_token');
-    let cachedEmployees = [];
-    let cachedBranches = [];
     let cachedDailyReport = [];
     let cachedAllRecords = [];
 
     lucide.createIcons();
 
     setInterval(() => {
-      document.getElementById('cairoClock').textContent = new Date().toLocaleString('en-US', {
-        timeZone: 'Africa/Cairo', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
-      }) + ' CAI';
+      document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('en-US', {
+        timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
     }, 1000);
 
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById('toast');
-      const content = document.getElementById('toastContent');
-      content.className = `px-5 py-3.5 rounded-xl shadow-2xl text-white font-semibold flex items-center gap-2.5 text-sm ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
-      content.textContent = msg;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3500);
+    function showAlert(msg, isError = true) {
+      const box = document.getElementById('toastBox');
+      box.innerHTML = `
+        <div class="px-4 py-3 rounded-xl text-xs font-semibold border shadow-2xl ${
+          isError
+            ? 'bg-rose-950 text-rose-200 border-rose-500/40'
+            : 'bg-emerald-950 text-emerald-200 border-emerald-500/40'
+        }">${msg}</div>`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4000);
     }
 
-    async function apiFetch(endpoint, options = {}) {
-      const res = await fetch(`${API_BASE}${endpoint}`, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...(options.headers || {})
-        }
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Server request failed');
+    function getToken() {
+      const t = localStorage.getItem('geopulse_admin_token');
+      return (t && t !== 'undefined' && t !== 'null') ? t : null;
+    }
+
+    // Exact same payload extractor used in employee index.html
+    function extractPayload(json) {
+      if (json?.data && typeof json.data === 'object') return json.data;
+      if (json?.message && typeof json.message === 'object') return json.message;
       return json;
     }
 
-    // Extract user/employee object safely regardless of backend wrapper key
-    function extractUser(dataObj) {
-      if (!dataObj) return null;
-      return dataObj.employee || dataObj.user || (dataObj.role ? dataObj : null);
+    async function apiFetch(endpoint, options = {}) {
+      const token = getToken();
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      };
+      const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+      const data = await res.json();
+      if (!res.ok) {
+        const errList = Array.isArray(data.errors) ? ` (${data.errors.join(', ')})` : '';
+        throw new Error((typeof data.message === 'string' ? data.message : 'Request failed') + errList);
+      }
+      return data;
     }
 
-    // AUTH FLOW
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    // ==================== AUTH ====================
+    async function handleLogin() {
       const btn = document.getElementById('loginBtn');
-      const phone = document.getElementById('loginPhone').value.trim();
-      const password = document.getElementById('loginPassword').value;
-
-      btn.disabled = true;
-      btn.innerHTML = '<span>Authenticating...</span>';
+      const phone = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value;
+      if (!phone || !password) return showAlert('Please enter phone and password.', true);
 
       try {
+        btn.innerHTML = '<span>Signing in...</span>';
+        btn.disabled = true;
+
         const res = await apiFetch('/auth/login', {
           method: 'POST',
           body: JSON.stringify({ phone, password })
         });
 
-        const payload = res.data || res;
-        const user = extractUser(payload);
-        const receivedToken = payload.token || res.token;
+        const payload = extractPayload(res);
+        const token = payload?.token || res?.token;
+        const user = payload?.user || payload?.employee || payload;
 
-        if (!receivedToken) throw new Error('Authentication token missing from server response');
-        if (user && user.role !== 'ADMIN') throw new Error('Access denied: Admin privileges required');
+        if (!token) throw new Error('Invalid token response.');
+        if (user?.role && user.role !== 'ADMIN') {
+          throw new Error('Access denied: Admin privileges required.');
+        }
 
-        token = receivedToken;
-        localStorage.setItem('gp_admin_token', token);
-        await initDashboard();
+        localStorage.setItem('geopulse_admin_token', token);
+        await loadDashboard();
       } catch (err) {
-        showToast(err.message || 'Invalid credentials', true);
+        showAlert(err.message, true);
       } finally {
-        btn.disabled = false;
         btn.innerHTML = '<span>Sign In to Admin Console</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        btn.disabled = false;
         lucide.createIcons();
       }
-    });
+    }
 
-    function logout() {
-      localStorage.removeItem('gp_admin_token');
-      token = null;
+    function handleLogout() {
+      localStorage.removeItem('geopulse_admin_token');
       document.getElementById('dashboardView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
 
-    async function initDashboard() {
-      if (!token) return;
+    async function loadDashboard() {
       try {
-        const me = await apiFetch('/auth/me');
-        const user = extractUser(me.data || me);
+        const meRes = await apiFetch('/auth/me');
+        const payload = extractPayload(meRes);
+        const currentUser = payload?.user || payload?.employee || payload;
 
-        if (!user || user.role !== 'ADMIN') {
-          showToast('Access denied: Admin account required', true);
-          return logout();
+        if (!currentUser || currentUser.role !== 'ADMIN') {
+          showAlert('Access denied: Admin account required.', true);
+          return handleLogout();
         }
 
-        document.getElementById('adminNameDisplay').textContent = `Welcome back, ${user.name}`;
+        document.getElementById('adminWelcome').textContent = `Welcome, ${currentUser.name}`;
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('dashboardView').classList.remove('hidden');
 
@@ -551,18 +550,19 @@
         await loadDailySummary();
         lucide.createIcons();
       } catch (err) {
-        logout();
+        showAlert('Session error: ' + err.message, true);
+        handleLogout();
       }
     }
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('tab-active');
-        btn.classList.add('text-slate-600');
+        btn.classList.add('text-slate-400');
       });
       const activeBtn = document.getElementById(`tab-${tabName}`);
       activeBtn.classList.add('tab-active');
-      activeBtn.classList.remove('text-slate-600');
+      activeBtn.classList.remove('text-slate-400');
 
       ['daily', 'records', 'employees', 'branches'].forEach(sec => {
         document.getElementById(`section-${sec}`).classList.toggle('hidden', sec !== tabName);
@@ -575,75 +575,74 @@
     }
 
     function formatTime(iso) {
-      if (!iso) return '—';
-      return new Date(iso).toLocaleTimeString('en-US', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+      return iso ? new Date(iso).toLocaleTimeString('en-US', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '--:--';
     }
 
-    // 1. LIVE DAILY SUMMARY
+    // ==================== 1. DAILY MONITOR ====================
     async function loadDailySummary() {
       const date = document.getElementById('dailyDateFilter').value;
       try {
         const res = await apiFetch(`/attendance/admin/daily-summary?date=${date}`);
-        const { stats, report } = res.data;
-        cachedDailyReport = report;
+        const data = extractPayload(res);
+        const { stats, report } = data;
+        cachedDailyReport = report || [];
 
-        const presentCount = stats.checkedIn + stats.checkedOut;
-        const rate = stats.totalEmployees > 0 ? Math.round((presentCount / stats.totalEmployees) * 100) : 0;
+        const present = (stats.checkedIn || 0) + (stats.checkedOut || 0);
+        const rate = stats.totalEmployees > 0 ? Math.round((present / stats.totalEmployees) * 100) : 0;
 
-        document.getElementById('statTotal').textContent = stats.totalEmployees;
-        document.getElementById('statAttendanceRate').textContent = `Attendance rate: ${rate}%`;
-        document.getElementById('statCheckedIn').textContent = stats.checkedIn;
-        document.getElementById('statCheckedOut').textContent = stats.checkedOut;
-        document.getElementById('statNotYet').textContent = stats.notYet;
+        document.getElementById('statTotal').textContent = stats.totalEmployees || 0;
+        document.getElementById('statRate').textContent = `Commitment: ${rate}%`;
+        document.getElementById('statCheckedIn').textContent = stats.checkedIn || 0;
+        document.getElementById('statCheckedOut').textContent = stats.checkedOut || 0;
+        document.getElementById('statNotYet').textContent = stats.notYet || 0;
 
         renderDailyTable();
       } catch (err) {
-        showToast(err.message, true);
+        showAlert(err.message, true);
       }
     }
 
     function renderDailyTable() {
-      const query = (document.getElementById('dailySearch').value || '').toLowerCase();
+      const q = (document.getElementById('dailySearch').value || '').toLowerCase();
       const filtered = cachedDailyReport.filter(item =>
-        item.employee.name.toLowerCase().includes(query) ||
-        item.employee.phone.includes(query)
+        item.employee.name.toLowerCase().includes(q) || item.employee.phone.includes(q)
       );
 
       const tbody = document.getElementById('dailyTableBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No employees match your filter</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">No employees match your search</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(item => {
         const { employee, status, record } = item;
-        let badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Not Punched</span>`;
-        if (status === 'CHECKED_IN') badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">On Shift</span>`;
-        if (status === 'CHECKED_OUT') badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Completed</span>`;
+        let badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400">Not Punched</span>`;
+        if (status === 'CHECKED_IN') badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400">On Shift</span>`;
+        if (status === 'CHECKED_OUT') badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-400">Completed</span>`;
 
-        const dayValSelect = record ? `
-          <select onchange="updateDayValue(${record.id}, this.value)" class="px-2.5 py-1 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50 focus:ring-2 focus:ring-blue-600">
+        const daySelect = record ? `
+          <select onchange="updateDayValue(${record.id}, this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-semibold text-white">
             <option value="1" ${record.dayValue == 1 ? 'selected' : ''}>Full Day (1.0)</option>
             <option value="0.5" ${record.dayValue == 0.5 ? 'selected' : ''}>Half Day (0.5)</option>
             <option value="0" ${record.dayValue == 0 ? 'selected' : ''}>Absent (0.0)</option>
-          </select>` : '<span class="text-slate-400">—</span>';
+          </select>` : '<span class="text-slate-600">—</span>';
 
         const actionBtn = (record && !record.checkOutTime)
-          ? `<button onclick="forceCheckout(${record.id})" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-sm transition">Force Check-Out</button>`
-          : '<span class="text-xs text-slate-400">—</span>';
+          ? `<button onclick="forceCheckout(${record.id})" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-xs font-bold cursor-pointer">Force Out</button>`
+          : '<span class="text-slate-600">—</span>';
 
         return `
-          <tr class="hover:bg-slate-50/90 transition">
+          <tr class="hover:bg-slate-900/50 transition">
             <td class="py-3.5 px-4">
-              <div class="font-bold text-slate-900">${employee.name}</div>
-              <div class="text-xs text-slate-400 font-mono">${employee.phone}</div>
+              <div class="font-semibold text-white">${employee.name}</div>
+              <div class="text-xs text-slate-400 tabular-nums">${employee.phone}</div>
             </td>
-            <td class="py-3.5 px-4 text-slate-600 font-medium">${employee.branch?.name || '—'}</td>
+            <td class="py-3.5 px-4 text-slate-300">${employee.branch?.name || '—'}</td>
             <td class="py-3.5 px-4">${badge}</td>
-            <td class="py-3.5 px-4 font-mono text-xs">${record ? formatTime(record.checkInTime) : '—'}</td>
-            <td class="py-3.5 px-4 font-mono text-xs">${record ? formatTime(record.checkOutTime) : '—'}</td>
-            <td class="py-3.5 px-4 font-bold text-slate-700">${record ? record.workHours + ' hrs' : '—'}</td>
-            <td class="py-3.5 px-4">${dayValSelect}</td>
+            <td class="py-3.5 px-4 tabular-nums text-xs text-slate-300">${record ? formatTime(record.checkInTime) : '--:--'}</td>
+            <td class="py-3.5 px-4 tabular-nums text-xs text-slate-300">${record ? formatTime(record.checkOutTime) : '--:--'}</td>
+            <td class="py-3.5 px-4 font-semibold text-white tabular-nums">${record ? (record.workHours || 0) + 'h' : '—'}</td>
+            <td class="py-3.5 px-4">${daySelect}</td>
             <td class="py-3.5 px-4">${actionBtn}</td>
           </tr>`;
       }).join('');
@@ -655,9 +654,9 @@
           method: 'PATCH',
           body: JSON.stringify({ dayValue: Number(dayValue) })
         });
-        showToast('Day credit updated successfully');
+        showAlert('Day credit updated successfully', false);
       } catch (err) {
-        showToast(err.message, true);
+        showAlert(err.message, true);
         loadDailySummary();
       }
     }
@@ -668,14 +667,14 @@
           method: 'PATCH',
           body: JSON.stringify({ checkOutTime: new Date().toISOString() })
         });
-        showToast('Check-out recorded and shift hours calculated');
+        showAlert('Check-out recorded successfully', false);
         loadDailySummary();
       } catch (err) {
-        showToast(err.message, true);
+        showAlert(err.message, true);
       }
     }
 
-    // 2. ALL RECORDS, BULK & CSV EXPORT
+    // ==================== 2. RECORDS & BULK ====================
     async function loadAllRecords() {
       const month = document.getElementById('filterMonth').value;
       const year = document.getElementById('filterYear').value;
@@ -684,38 +683,62 @@
 
       try {
         const res = await apiFetch(`/attendance/admin/all?${query}`);
-        cachedAllRecords = res.data.records;
+        const data = extractPayload(res);
+        cachedAllRecords = data?.records || [];
         const tbody = document.getElementById('allRecordsBody');
+
         if (!cachedAllRecords.length) {
-          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No attendance records found for this period</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">No attendance logs found for this period</td></tr>`;
           return;
         }
+
         tbody.innerHTML = cachedAllRecords.map(r => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-mono font-bold text-slate-800">${r.date}</td>
-            <td class="py-3 px-4 font-bold text-slate-900">${r.employee?.name || '—'}</td>
-            <td class="py-3 px-4 text-slate-500">${r.employee?.branch?.name || '—'}</td>
-            <td class="py-3 px-4 font-mono text-xs">${formatTime(r.checkInTime)}</td>
-            <td class="py-3 px-4 font-mono text-xs">${formatTime(r.checkOutTime)}</td>
-            <td class="py-3 px-4 font-bold">${r.workHours} hrs</td>
+          <tr class="hover:bg-slate-900/50">
+            <td class="py-3 px-4 font-semibold text-white tabular-nums">${r.date}</td>
+            <td class="py-3 px-4 font-medium text-slate-200">${r.employee?.name || '—'}</td>
+            <td class="py-3 px-4 text-slate-400">${r.employee?.branch?.name || '—'}</td>
+            <td class="py-3 px-4 tabular-nums text-xs text-slate-300">${formatTime(r.checkInTime)}</td>
+            <td class="py-3 px-4 tabular-nums text-xs text-slate-300">${formatTime(r.checkOutTime)}</td>
+            <td class="py-3 px-4 font-semibold text-white tabular-nums">${r.workHours || 0}h</td>
             <td class="py-3 px-4">
-              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${r.dayValue == 1 ? 'bg-emerald-100 text-emerald-700' : r.dayValue == 0.5 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}">
-                ${r.dayValue}
-              </span>
+              <span class="px-2 py-0.5 rounded text-xs font-semibold ${
+                r.dayValue == 1 ? 'bg-emerald-500/15 text-emerald-400' : r.dayValue == 0.5 ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400'
+              }">${r.dayValue}</span>
             </td>
-            <td class="py-3 px-4 text-xs text-slate-500">${r.checkInNotes || '—'}</td>
-          </tr>
-        `).join('');
+            <td class="py-3 px-4 text-xs text-slate-400">${r.checkInNotes || '—'}</td>
+          </tr>`).join('');
       } catch (err) {
-        showToast(err.message, true);
+        showAlert(err.message, true);
       }
     }
 
-    function exportRecordsCSV() {
-      if (!cachedAllRecords.length) {
-        return showToast('No records loaded to export', true);
+    async function submitBulkImport() {
+      const employeeId = Number(document.getElementById('bulkEmployeeId').value);
+      const dayValue = Number(document.getElementById('bulkDayValue').value);
+      const checkInNotes = document.getElementById('bulkNotes').value.trim();
+      const lines = document.getElementById('bulkDatesInput').value.split('\n').map(l => l.trim()).filter(Boolean);
+
+      if (!lines.length) return showAlert('Please enter at least one date.', true);
+      const records = lines.map(date => ({ date, dayValue, checkInNotes }));
+
+      try {
+        const res = await apiFetch('/attendance/admin/bulk', {
+          method: 'POST',
+          body: JSON.stringify({ employeeId, records })
+        });
+        const data = extractPayload(res);
+        showAlert(`Imported ${data.insertedCount} days (Skipped ${data.skippedCount} existing)`, false);
+        closeModal('bulkModal');
+        document.getElementById('bulkDatesInput').value = '';
+        loadAllRecords();
+      } catch (err) {
+        showAlert(err.message, true);
       }
-      const headers = ['Date', 'Employee', 'Phone', 'Branch', 'CheckIn', 'CheckOut', 'WorkHours', 'DayCredit', 'Notes'];
+    }
+
+    function exportCSV() {
+      if (!cachedAllRecords.length) return showAlert('No records loaded to export.', true);
+      const headers = ['Date', 'Employee', 'Phone', 'Branch', 'CheckIn', 'CheckOut', 'Hours', 'DayCredit', 'Notes'];
       const rows = cachedAllRecords.map(r => [
         r.date,
         `"${r.employee?.name || ''}"`,
@@ -723,75 +746,48 @@
         `"${r.employee?.branch?.name || ''}"`,
         formatTime(r.checkInTime),
         formatTime(r.checkOutTime),
-        r.workHours,
+        r.workHours || 0,
         r.dayValue,
         `"${(r.checkInNotes || '').replace(/"/g, '""')}"`
       ]);
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-      const link = document.createElement('a');
-      link.setAttribute('href', encodeURI(csvContent));
-      link.setAttribute('download', `GeoPulse_Attendance_${document.getElementById('filterYear').value}_${document.getElementById('filterMonth').value}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('Attendance sheet exported to CSV');
+      const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = encodeURI(csv);
+      a.download = `GeoPulse_${document.getElementById('filterYear').value}_${document.getElementById('filterMonth').value}.csv`;
+      a.click();
     }
 
-    document.getElementById('bulkForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const employeeId = Number(document.getElementById('bulkEmployeeId').value);
-      const dayValue = Number(document.getElementById('bulkDayValue').value);
-      const checkInNotes = document.getElementById('bulkNotes').value.trim();
-      const lines = document.getElementById('bulkDatesInput').value
-        .split('\n').map(l => l.trim()).filter(Boolean);
-
-      const records = lines.map(date => ({ date, dayValue, checkInNotes }));
-      try {
-        const res = await apiFetch('/attendance/admin/bulk', {
-          method: 'POST',
-          body: JSON.stringify({ employeeId, records })
-        });
-        showToast(`Imported ${res.data.insertedCount} days (Skipped ${res.data.skippedCount} existing)`);
-        closeModal('bulkModal');
-        document.getElementById('bulkDatesInput').value = '';
-        loadAllRecords();
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    // 3. WORKFORCE
+    // ==================== 3. WORKFORCE ====================
     async function loadEmployees() {
       try {
         const res = await apiFetch('/employees');
-        cachedEmployees = res.data.employees || res.data;
-        const onlyEmps = cachedEmployees.filter(e => e.role === 'EMPLOYEE');
+        const data = extractPayload(res);
+        const list = Array.isArray(data) ? data : (data?.employees || []);
+        const onlyEmps = list.filter(e => e.role === 'EMPLOYEE');
 
-        const optionsHtml = onlyEmps.map(e => `<option value="${e.id}">${e.name} (${e.phone})</option>`).join('');
-        document.getElementById('filterEmployee').innerHTML = `<option value="">All Employees</option>` + optionsHtml;
-        document.getElementById('bulkEmployeeId').innerHTML = optionsHtml;
+        const opts = onlyEmps.map(e => `<option value="${e.id}">${e.name} (${e.phone})</option>`).join('');
+        document.getElementById('filterEmployee').innerHTML = `<option value="">All Employees</option>` + opts;
+        document.getElementById('bulkEmployeeId').innerHTML = opts;
 
         document.getElementById('employeesTableBody').innerHTML = onlyEmps.map((emp, idx) => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3.5 px-4 text-slate-400 font-mono text-xs">${idx + 1}</td>
-            <td class="py-3.5 px-4 font-bold text-slate-900">${emp.name}</td>
-            <td class="py-3.5 px-4 font-mono text-xs">${emp.phone}</td>
-            <td class="py-3.5 px-4 font-medium text-slate-600">${emp.branch?.name || '—'}</td>
-            <td class="py-3.5 px-4 font-bold text-emerald-700">${Number(emp.baseSalary || 0).toLocaleString()} EGP</td>
+          <tr class="hover:bg-slate-900/50">
+            <td class="py-3.5 px-4 text-slate-500 text-xs">${idx + 1}</td>
+            <td class="py-3.5 px-4 font-semibold text-white">${emp.name}</td>
+            <td class="py-3.5 px-4 tabular-nums text-xs text-slate-300">${emp.phone}</td>
+            <td class="py-3.5 px-4 text-slate-300">${emp.branch?.name || '—'}</td>
+            <td class="py-3.5 px-4 font-bold text-emerald-400">${Number(emp.baseSalary || 0).toLocaleString()} EGP</td>
             <td class="py-3.5 px-4">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${emp.isActive !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${emp.isActive !== false ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}">
                 ${emp.isActive !== false ? 'Active' : 'Inactive'}
               </span>
             </td>
-          </tr>
-        `).join('');
+          </tr>`).join('');
       } catch (err) {
-        showToast(err.message, true);
+        showAlert(err.message, true);
       }
     }
 
-    document.getElementById('addEmployeeForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function submitAddEmployee() {
       try {
         await apiFetch('/employees', {
           method: 'POST',
@@ -803,46 +799,44 @@
             baseSalary: Number(document.getElementById('empSalary').value)
           })
         });
-        showToast('Employee onboarded successfully');
+        showAlert('Employee added successfully', false);
         closeModal('employeeModal');
-        document.getElementById('addEmployeeForm').reset();
         loadEmployees();
       } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    // 4. BRANCHES & GEOFENCE
-    async function loadBranches() {
-      try {
-        const res = await apiFetch('/branches');
-        cachedBranches = res.data.branches || res.data;
-        document.getElementById('empBranchId').innerHTML = cachedBranches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-
-        document.getElementById('branchesGrid').innerHTML = cachedBranches.map(b => `
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3 hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-              <h3 class="font-extrabold text-lg text-slate-900">${b.name}</h3>
-              <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-bold">${b.radiusMeters}m Radius</span>
-            </div>
-            <div class="text-xs text-slate-600 font-mono bg-slate-50 p-3 rounded-xl border border-slate-100">
-              LAT: ${b.latitude}<br/>LNG: ${b.longitude}
-            </div>
-            <a href="https://www.google.com/maps?q=${b.latitude},${b.longitude}" target="_blank"
-              class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800">
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              <span>Verify Pin on Google Maps</span>
-            </a>
-          </div>
-        `).join('');
-        lucide.createIcons();
-      } catch (err) {
-        showToast(err.message, true);
+        showAlert(err.message, true);
       }
     }
 
-    document.getElementById('addBranchForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    // ==================== 4. BRANCHES ====================
+    async function loadBranches() {
+      try {
+        const res = await apiFetch('/branches');
+        const data = extractPayload(res);
+        const list = Array.isArray(data) ? data : (data?.branches || []);
+
+        document.getElementById('empBranchId').innerHTML = list.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        document.getElementById('branchesGrid').innerHTML = list.map(b => `
+          <div class="panel p-5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-white">${b.name}</h3>
+              <span class="px-2.5 py-1 bg-emerald-500/15 text-emerald-400 rounded-full text-xs font-semibold">${b.radiusMeters}m Radius</span>
+            </div>
+            <div class="text-xs text-slate-400 font-mono bg-slate-900 p-3 rounded-xl border border-slate-800">
+              Lat: ${b.latitude}<br/>Lng: ${b.longitude}
+            </div>
+            <a href="https://www.google.com/maps?q=${b.latitude},${b.longitude}" target="_blank"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Open in Google Maps</span>
+            </a>
+          </div>`).join('');
+        lucide.createIcons();
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function submitAddBranch() {
       try {
         await apiFetch('/branches', {
           method: 'POST',
@@ -853,23 +847,20 @@
             radiusMeters: Number(document.getElementById('brRadius').value)
           })
         });
-        showToast('Branch geofence created successfully');
+        showAlert('Branch created successfully', false);
         closeModal('branchModal');
-        document.getElementById('addBranchForm').reset();
         loadBranches();
       } catch (err) {
-        showToast(err.message, true);
+        showAlert(err.message, true);
       }
-    });
+    }
 
-    // MODALS
-    function openEmployeeModal() { document.getElementById('employeeModal').classList.replace('hidden', 'flex'); }
-    function openBranchModal() { document.getElementById('branchModal').classList.replace('hidden', 'flex'); }
-    function openBulkModal() { document.getElementById('bulkModal').classList.replace('hidden', 'flex'); }
+    function openModal(id) { document.getElementById(id).classList.replace('hidden', 'flex'); }
     function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); }
 
-    // BOOT
-    initDashboard();
+    if (getToken()) {
+      loadDashboard();
+    }
   </script>
 </body>
 </html>
