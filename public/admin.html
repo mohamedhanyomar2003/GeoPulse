@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoPulse HR | لوحة تحكم الإدارة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    .tab-active { background: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-5 z-50 hidden transform transition-all duration-300">
+    <div id="toastContent" class="px-5 py-3 rounded-xl shadow-2xl text-white font-semibold flex items-center gap-3 text-sm"></div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-slate-200">
+      <div class="text-center mb-8">
+        <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/30">
+          <i data-lucide="shield-check" class="w-9 h-9"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">GeoPulse HR</h1>
+        <p class="text-slate-500 text-sm mt-1">بوابة الإدارة ومتابعة الحضور والانصراف</p>
+      </div>
+
+      <form id="loginForm" class="space-y-5">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم موبايل المدير</label>
+          <input type="tel" id="loginPhone" required placeholder="01000000000"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-left" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-left" dir="ltr" />
+        </div>
+        <button type="submit" id="loginBtn"
+          class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
+          <span>تسجيل الدخول للإدارة</span>
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="dashboardView" class="hidden">
+    <!-- Top Navbar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center font-extrabold text-lg">GP</div>
+          <div>
+            <h1 class="font-extrabold text-lg leading-tight">GeoPulse <span class="text-blue-400">Admin</span></h1>
+            <p class="text-xs text-slate-400" id="adminNameDisplay">لوحة الإدارة</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="cairoClock" class="hidden sm:inline-block text-xs bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300 font-mono"></span>
+          <button onclick="logout()" class="px-3.5 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>خروج</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+        <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn tab-active px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>متابعة اليوم</span>
+        </button>
+        <button onclick="switchTab('records')" id="tab-records" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>سجل الحضور والإدخال اليدوي</span>
+        </button>
+        <button onclick="switchTab('employees')" id="tab-employees" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>الموظفين</span>
+        </button>
+        <button onclick="switchTab('branches')" id="tab-branches" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>الفروع والـ GPS</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- ==================== TAB 1: DAILY SUMMARY ==================== -->
+      <section id="section-daily" class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">موقف الحضور اللحظي</h2>
+            <p class="text-sm text-slate-500">متابعة حية لبصمات الموظفين واعتماد ساعات العمل</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="date" id="dailyDateFilter" onchange="loadDailySummary()"
+              class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-600" />
+            <button onclick="loadDailySummary()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>تحديث</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-bold">إجمالي القوة النشطة</span>
+              <i data-lucide="users" class="w-5 h-5 text-blue-600"></i>
+            </div>
+            <p id="statTotal" class="text-3xl font-extrabold text-slate-900">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-emerald-200">
+            <div class="flex items-center justify-between text-emerald-700 mb-2">
+              <span class="text-xs font-bold">موجودون بالعمل حالياً</span>
+              <i data-lucide="user-check" class="w-5 h-5 text-emerald-600"></i>
+            </div>
+            <p id="statCheckedIn" class="text-3xl font-extrabold text-emerald-600">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-indigo-200">
+            <div class="flex items-center justify-between text-indigo-700 mb-2">
+              <span class="text-xs font-bold">انهوا الشفت وانصرفوا</span>
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-600"></i>
+            </div>
+            <p id="statCheckedOut" class="text-3xl font-extrabold text-indigo-600">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-rose-200">
+            <div class="flex items-center justify-between text-rose-700 mb-2">
+              <span class="text-xs font-bold">لم يسجلوا حضور</span>
+              <i data-lucide="user-x" class="w-5 h-5 text-rose-600"></i>
+            </div>
+            <p id="statNotYet" class="text-3xl font-extrabold text-rose-600">0</p>
+          </div>
+        </div>
+
+        <!-- Live Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <tr>
+                  <th class="py-3.5 px-4">الموظف</th>
+                  <th class="py-3.5 px-4">الفرع</th>
+                  <th class="py-3.5 px-4">الحالة</th>
+                  <th class="py-3.5 px-4">الحضور</th>
+                  <th class="py-3.5 px-4">الانصراف</th>
+                  <th class="py-3.5 px-4">الساعات</th>
+                  <th class="py-3.5 px-4">احتساب اليوم</th>
+                  <th class="py-3.5 px-4">إجراء إداري</th>
+                </tr>
+              </thead>
+              <tbody id="dailyTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ATTENDANCE RECORDS & BULK ==================== -->
+      <section id="section-records" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">سجل الحضور الشهري والإدخال اليدوي</h2>
+            <p class="text-sm text-slate-500">استعراض وتعديل البصمات وإضافة أيام أول الشهر دفعة واحدة</p>
+          </div>
+          <button onclick="openBulkModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>إدخال أيام مجمّعة (Bulk)</span>
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">الشهر</label>
+            <select id="filterMonth" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold">
+              <option value="1">يناير (1)</option><option value="2">فبراير (2)</option><option value="3">مارس (3)</option>
+              <option value="4">أبريل (4)</option><option value="5">مايو (5)</option><option value="6">يونيو (6)</option>
+              <option value="7">يوليو (7)</option><option value="8">أغسطس (8)</option><option value="9">سبتمبر (9)</option>
+              <option value="10">أكتوبر (10)</option><option value="11" selected>نوفمبر (11)</option><option value="12">ديسمبر (12)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">السنة</label>
+            <input type="number" id="filterYear" value="2026" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">الموظف</label>
+            <select id="filterEmployee" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold">
+              <option value="">كل الموظفين</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button onclick="loadAllRecords()" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold">
+              بحث وعرض السجل
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <tr>
+                  <th class="py-3.5 px-4">التاريخ</th>
+                  <th class="py-3.5 px-4">الموظف</th>
+                  <th class="py-3.5 px-4">الفرع</th>
+                  <th class="py-3.5 px-4">الدخول</th>
+                  <th class="py-3.5 px-4">الخروج</th>
+                  <th class="py-3.5 px-4">الساعات</th>
+                  <th class="py-3.5 px-4">قيمة اليوم</th>
+                  <th class="py-3.5 px-4">ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="allRecordsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: EMPLOYEES ==================== -->
+      <section id="section-employees" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">إدارة فريق العمل</h2>
+            <p class="text-sm text-slate-500">عرض بيانات الموظفين والرواتب الأساسية والفروع</p>
+          </div>
+          <button onclick="openEmployeeModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>إضافة موظف جديد</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <tr>
+                  <th class="py-3.5 px-4">#</th>
+                  <th class="py-3.5 px-4">الاسم</th>
+                  <th class="py-3.5 px-4">رقم الموبايل</th>
+                  <th class="py-3.5 px-4">الفرع</th>
+                  <th class="py-3.5 px-4">الراتب الأساسي</th>
+                  <th class="py-3.5 px-4">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="employeesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: BRANCHES ==================== -->
+      <section id="section-branches" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">الفروع والنطاق الجغرافي (Geofencing)</h2>
+            <p class="text-sm text-slate-500">تحديد إحداثيات الفروع ونصف قطر السماح بالبصمة</p>
+          </div>
+          <button onclick="openBranchModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>إضافة فرع جديد</span>
+          </button>
+        </div>
+
+        <div id="branchesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add Employee Modal -->
+  <div id="employeeModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-40 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-4">إضافة موظف جديد</h3>
+      <form id="addEmployeeForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم الموظف</label>
+          <input type="text" id="empName" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" placeholder="مثال: أحمد محمود" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل (11 رقم)</label>
+          <input type="tel" id="empPhone" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm text-left" dir="ltr" placeholder="01012345678" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور المبدئية</label>
+          <input type="text" id="empPassword" value="123456" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm text-left" dir="ltr" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الفرع</label>
+            <select id="empBranchId" required class="w-full px-3 py-2.5 border rounded-xl text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الراتب الأساسي (ج.م)</label>
+            <input type="number" id="empSalary" value="5000" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal('employeeModal')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">إلغاء</button>
+          <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold">حفظ الموظف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Branch Modal -->
+  <div id="branchModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-40 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-4">إضافة فرع جديد</h3>
+      <form id="addBranchForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم الفرع</label>
+          <input type="text" id="brName" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" placeholder="مثال: فرع الفيوم الرئيسي" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Latitude (خط العرض)</label>
+            <input type="number" step="any" id="brLat" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm text-left" dir="ltr" placeholder="29.315386" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Longitude (خط الطول)</label>
+            <input type="number" step="any" id="brLng" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm text-left" dir="ltr" placeholder="30.847345" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">نصف قطر السماح بالبصمة (بالمتر)</label>
+          <input type="number" id="brRadius" value="150" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal('branchModal')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">إلغاء</button>
+          <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold">حفظ الفرع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Attendance Modal -->
+  <div id="bulkModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-40 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">إدخال أيام حضور مجمّعة (Bulk)</h3>
+      <p class="text-xs text-slate-500 mb-4">اكتب التواريخ بصيغة YYYY-MM-DD (كل تاريخ في سطر) لتسجيلها دفعة واحدة</p>
+      <form id="bulkForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اختر الموظف</label>
+          <select id="bulkEmployeeId" required class="w-full px-3 py-2.5 border rounded-xl text-sm"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">قيمة اليوم الافتراضية</label>
+            <select id="bulkDayValue" class="w-full px-3 py-2.5 border rounded-xl text-sm">
+              <option value="1">يوم كامل (1.0)</option>
+              <option value="0.5">نصف يوم (0.5)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة إدارية</label>
+            <input type="text" id="bulkNotes" value="حضور مسجل يدوياً بواسطة الإدارة" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">قائمة التواريخ (سطر لكل يوم)</label>
+          <textarea id="bulkDatesInput" rows="6" required dir="ltr"
+            placeholder="2026-11-01&#10;2026-11-02&#10;2026-11-03"
+            class="w-full px-3.5 py-2.5 border rounded-xl text-sm font-mono text-left"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold">إلغاء</button>
+          <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold">تسجيل الأيام دفعة واحدة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    let token = localStorage.getItem('gp_admin_token');
+    let cachedEmployees = [];
+    let cachedBranches = [];
+
+    // Initialize Icons & Clock
+    lucide.createIcons();
+    setInterval(() => {
+      document.getElementById('cairoClock').textContent = new Date().toLocaleString('ar-EG', {
+        timeZone: 'Africa/Cairo', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }, 1000);
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const content = document.getElementById('toastContent');
+      content.className = `px-5 py-3 rounded-xl shadow-2xl text-white font-semibold flex items-center gap-2 text-sm ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      content.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+      const res = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message || 'حدث خطأ في الاتصال بالسيرفر');
+      return json;
+    }
+
+    // AUTH FLOW
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      try {
+        const res = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ phone, password })
+        });
+        const user = res.data.user || res.data.employee;
+        if (user && user.role !== 'ADMIN') {
+          return showToast('هذا الحساب لا يملك صلاحيات الإدارة', true);
+        }
+        token = res.data.token;
+        localStorage.setItem('gp_admin_token', token);
+        initDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem('gp_admin_token');
+      token = null;
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function initDashboard() {
+      if (!token) return;
+      try {
+        const me = await apiFetch('/auth/me');
+        const user = me.data.user || me.data;
+        if (user.role !== 'ADMIN') return logout();
+
+        document.getElementById('adminNameDisplay').textContent = `مرحباً، ${user.name}`;
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.remove('hidden');
+
+        const todayCairo = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+        document.getElementById('dailyDateFilter').value = todayCairo;
+
+        await Promise.all([loadBranches(), loadEmployees()]);
+        await loadDailySummary();
+      } catch (err) {
+        logout();
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-slate-600');
+
+      ['daily', 'records', 'employees', 'branches'].forEach(sec => {
+        document.getElementById(`section-${sec}`).classList.toggle('hidden', sec !== tabName);
+      });
+
+      if (tabName === 'daily') loadDailySummary();
+      if (tabName === 'records') loadAllRecords();
+      if (tabName === 'employees') loadEmployees();
+      if (tabName === 'branches') loadBranches();
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // 1. DAILY SUMMARY
+    async function loadDailySummary() {
+      const date = document.getElementById('dailyDateFilter').value;
+      try {
+        const res = await apiFetch(`/attendance/admin/daily-summary?date=${date}`);
+        const { stats, report } = res.data;
+
+        document.getElementById('statTotal').textContent = stats.totalEmployees;
+        document.getElementById('statCheckedIn').textContent = stats.checkedIn;
+        document.getElementById('statCheckedOut').textContent = stats.checkedOut;
+        document.getElementById('statNotYet').textContent = stats.notYet;
+
+        const tbody = document.getElementById('dailyTableBody');
+        tbody.innerHTML = report.map(item => {
+          const { employee, status, record } = item;
+          let badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">لم يبصم</span>`;
+          if (status === 'CHECKED_IN') badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">بالعمل حالياً</span>`;
+          if (status === 'CHECKED_OUT') badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">انصرف</span>`;
+
+          const dayValSelect = record ? `
+            <select onchange="updateDayValue(${record.id}, this.value)" class="px-2 py-1 border rounded-lg text-xs font-bold bg-slate-50">
+              <option value="1" ${record.dayValue == 1 ? 'selected' : ''}>يوم كامل (1)</option>
+              <option value="0.5" ${record.dayValue == 0.5 ? 'selected' : ''}>نصف يوم (0.5)</option>
+              <option value="0" ${record.dayValue == 0 ? 'selected' : ''}>غير محتسب (0)</option>
+            </select>` : '—';
+
+          const actionBtn = (record && !record.checkOutTime)
+            ? `<button onclick="forceCheckout(${record.id})" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold">تقفيل انصراف</button>`
+            : '<span class="text-xs text-slate-400">—</span>';
+
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3.5 px-4 font-bold text-slate-900">${employee.name}<div class="text-xs text-slate-400 font-normal">${employee.phone}</div></td>
+              <td class="py-3.5 px-4 text-slate-600">${employee.branch?.name || '—'}</td>
+              <td class="py-3.5 px-4">${badge}</td>
+              <td class="py-3.5 px-4 font-mono text-xs">${record ? formatTime(record.checkInTime) : '—'}</td>
+              <td class="py-3.5 px-4 font-mono text-xs">${record ? formatTime(record.checkOutTime) : '—'}</td>
+              <td class="py-3.5 px-4 font-bold">${record ? record.workHours + ' س' : '—'}</td>
+              <td class="py-3.5 px-4">${dayValSelect}</td>
+              <td class="py-3.5 px-4">${actionBtn}</td>
+            </tr>`;
+        }).join('');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function updateDayValue(recordId, dayValue) {
+      try {
+        await apiFetch(`/attendance/admin/${recordId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ dayValue: Number(dayValue) })
+        });
+        showToast('تم تحديث احتساب اليوم بنجاح');
+      } catch (err) {
+        showToast(err.message, true);
+        loadDailySummary();
+      }
+    }
+
+    async function forceCheckout(recordId) {
+      try {
+        await apiFetch(`/attendance/admin/${recordId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ checkOutTime: new Date().toISOString() })
+        });
+        showToast('تم تسجيل الانصراف وحساب الساعات');
+        loadDailySummary();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    // 2. ALL RECORDS & BULK
+    async function loadAllRecords() {
+      const month = document.getElementById('filterMonth').value;
+      const year = document.getElementById('filterYear').value;
+      const empId = document.getElementById('filterEmployee').value;
+      const query = new URLSearchParams({ month, year, ...(empId ? { employeeId: empId } : {}) });
+
+      try {
+        const res = await apiFetch(`/attendance/admin/all?${query}`);
+        const tbody = document.getElementById('allRecordsBody');
+        if (!res.data.records.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">لا توجد سجلات حضور مطابقة للبحث</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = res.data.records.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-mono font-bold text-slate-800">${r.date}</td>
+            <td class="py-3 px-4 font-bold">${r.employee?.name || '—'}</td>
+            <td class="py-3 px-4 text-slate-500">${r.employee?.branch?.name || '—'}</td>
+            <td class="py-3 px-4 font-mono text-xs">${formatTime(r.checkInTime)}</td>
+            <td class="py-3 px-4 font-mono text-xs">${formatTime(r.checkOutTime)}</td>
+            <td class="py-3 px-4 font-bold">${r.workHours} س</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold ${r.dayValue == 1 ? 'bg-emerald-100 text-emerald-700' : r.dayValue == 0.5 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}">
+                ${r.dayValue}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-500">${r.checkInNotes || '—'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById('bulkForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const employeeId = Number(document.getElementById('bulkEmployeeId').value);
+      const dayValue = Number(document.getElementById('bulkDayValue').value);
+      const checkInNotes = document.getElementById('bulkNotes').value.trim();
+      const lines = document.getElementById('bulkDatesInput').value
+        .split('\n').map(l => l.trim()).filter(Boolean);
+
+      const records = lines.map(date => ({ date, dayValue, checkInNotes }));
+      try {
+        const res = await apiFetch('/attendance/admin/bulk', {
+          method: 'POST',
+          body: JSON.stringify({ employeeId, records })
+        });
+        showToast(`تم تسجيل ${res.data.insertedCount} يوم بنجاح (تخطي ${res.data.skippedCount})`);
+        closeModal('bulkModal');
+        document.getElementById('bulkDatesInput').value = '';
+        loadAllRecords();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // 3. EMPLOYEES
+    async function loadEmployees() {
+      try {
+        const res = await apiFetch('/employees');
+        cachedEmployees = res.data.employees || res.data;
+        const onlyEmps = cachedEmployees.filter(e => e.role === 'EMPLOYEE');
+
+        const optionsHtml = onlyEmps.map(e => `<option value="${e.id}">${e.name} (${e.phone})</option>`).join('');
+        document.getElementById('filterEmployee').innerHTML = `<option value="">كل الموظفين</option>` + optionsHtml;
+        document.getElementById('bulkEmployeeId').innerHTML = optionsHtml;
+
+        document.getElementById('employeesTableBody').innerHTML = onlyEmps.map((emp, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 px-4 text-slate-400">${idx + 1}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-900">${emp.name}</td>
+            <td class="py-3.5 px-4 font-mono text-xs">${emp.phone}</td>
+            <td class="py-3.5 px-4">${emp.branch?.name || '—'}</td>
+            <td class="py-3.5 px-4 font-bold text-emerald-700">${emp.baseSalary ?? '—'} ج.م</td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">نشط</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById('addEmployeeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/employees', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('empName').value.trim(),
+            phone: document.getElementById('empPhone').value.trim(),
+            password: document.getElementById('empPassword').value,
+            branchId: Number(document.getElementById('empBranchId').value),
+            baseSalary: Number(document.getElementById('empSalary').value)
+          })
+        });
+        showToast('تمت إضافة الموظف بنجاح');
+        closeModal('employeeModal');
+        document.getElementById('addEmployeeForm').reset();
+        loadEmployees();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // 4. BRANCHES
+    async function loadBranches() {
+      try {
+        const res = await apiFetch('/branches');
+        cachedBranches = res.data.branches || res.data;
+        document.getElementById('empBranchId').innerHTML = cachedBranches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+
+        document.getElementById('branchesGrid').innerHTML = cachedBranches.map(b => `
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-lg text-slate-900">${b.name}</h3>
+              <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-bold">نطاق ${b.radiusMeters} متر</span>
+            </div>
+            <div class="text-xs text-slate-500 font-mono bg-slate-50 p-3 rounded-xl">
+              Lat: ${b.latitude}<br/>Lng: ${b.longitude}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById('addBranchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/branches', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('brName').value.trim(),
+            latitude: Number(document.getElementById('brLat').value),
+            longitude: Number(document.getElementById('brLng').value),
+            radiusMeters: Number(document.getElementById('brRadius').value)
+          })
+        });
+        showToast('تمت إضافة الفرع بنجاح');
+        closeModal('branchModal');
+        document.getElementById('addBranchForm').reset();
+        loadBranches();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // MODALS HELPERS
+    function openEmployeeModal() { document.getElementById('employeeModal').classList.replace('hidden', 'flex'); }
+    function openBranchModal() { document.getElementById('branchModal').classList.replace('hidden', 'flex'); }
+    function openBulkModal() { document.getElementById('bulkModal').classList.replace('hidden', 'flex'); }
+    function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); }
+
+    // START
+    initDashboard();
+  </script>
+</body>
+</html>
