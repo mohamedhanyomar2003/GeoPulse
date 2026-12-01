@@ -296,7 +296,7 @@ export const bulkCreateAttendanceAdmin = async (req, res, next) => {
   const monthsToCheck = [...new Set(records.map((r) => r.date.slice(0, 7)))];
   for (const ym of monthsToCheck) {
     const [year, month] = ym.split('-').map(Number);
-    const closedPayroll = await Payroll.findOne({
+    const closedPayroll = await MonthlyPayroll.findOne({
       where: { employeeId, month, year, status: PAYROLL_STATUS.CLOSED }
     });
     if (closedPayroll) {
